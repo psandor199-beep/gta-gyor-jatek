@@ -2063,7 +2063,7 @@ TX.water.offset.set(0,0);
   const dr=new L.DRACOLoader();dr.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');tr.registerPlugin(new L.GLTFExtensionsPlugin({dracoLoader:dr}));
   tr.registerPlugin(new L.TileCompressionPlugin());tr.registerPlugin(new L.UnloadTilesPlugin());
   tr.registerPlugin(new L.ReorientationPlugin({lat:LAT*D2R,lon:LON*D2R,height:cfg.h,up:'+y',recenter:true}));
-  tr.errorTarget=[24,12,6][QI]||12;
+  tr.errorTarget=[12,6,3][QI]||6;
   tr.addEventListener('load-model',({scene:s})=>{s.traverse(o=>{if(o.isMesh){const m=o.material;o.material=new T.MeshBasicMaterial({map:m.map||null,color:m.map?0xffffff:m.color});o.castShadow=false;o.receiveShadow=false}})});
   tr.addEventListener('load-error',e=>{console.warn('tiles error',e&&e.error);say('Google 3D: hiba a betöltésnél (kulcs, számlázás vagy Map Tiles API?)',4)});
   holder.add(tr.group);scene.add(holder);place();return true};

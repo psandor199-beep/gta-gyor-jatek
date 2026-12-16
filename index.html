@@ -2057,7 +2057,7 @@ TX.water.offset.set(0,0);
 {const ST=scene.children.filter(o=>!o.isLight&&o!==scene.userData.sky);let tr=null,on=false;
  const A=[3000,2400],LON=17.6240+A[0]/299716,LAT=47.6925-A[1]/444800,D2R=Math.PI/180;
  const cfg=Object.assign({y:0,h:162,rot:0},JSON.parse(localStorage.getItem('gyorGT')||'{}'));
- const holder=new T.Group();const place=()=>{holder.position.set(A[0],cfg.y,A[1]);holder.scale.setScalar(4);holder.rotation.y=cfg.rot};// a ReorientationPlugin a tr.group-ot maga állítja, ezért külön szülő csoport viszi a játék koordinátáira
+ const holder=new T.Group();const place=()=>{holder.position.set(A[0],cfg.y,A[1]);holder.scale.setScalar(4);holder.rotation.y=Math.PI+cfg.rot};// a csempék keret-iránya: É a +Z felé állt, 180°-kal elforgatva É = -Z (játék: y nő dél felé)// a ReorientationPlugin a tr.group-ot maga állítja, ezért külön szülő csoport viszi a játék koordinátáira
  const start=key=>{const L=window.TILES;if(!L){say('A 3D-csempe modul nem töltődött be',3);return false}
   tr=new L.TilesRenderer();tr.registerPlugin(new L.GoogleCloudAuthPlugin({apiToken:key,autoRefreshToken:true}));
   const dr=new L.DRACOLoader();dr.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');tr.registerPlugin(new L.GLTFExtensionsPlugin({dracoLoader:dr}));

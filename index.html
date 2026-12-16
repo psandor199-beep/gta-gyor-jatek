@@ -2057,7 +2057,7 @@ TX.water.offset.set(0,0);
 {const ST=scene.children.filter(o=>!o.isLight&&o!==scene.userData.sky);let tr=null,on=false;
  const A=[3000,2400],LON=17.6240+A[0]/299716,LAT=47.6925-A[1]/444800,D2R=Math.PI/180;
  const cfg=Object.assign({y:0,h:162,rot:0},JSON.parse(localStorage.getItem('gyorGT')||'{}'));
- const place=()=>{if(!tr)return;tr.group.position.set(A[0],cfg.y,A[1]);tr.group.scale.setScalar(4);tr.group.rotation.y=cfg.rot};
+ const holder=new T.Group();const place=()=>{holder.position.set(A[0],cfg.y,A[1]);holder.scale.setScalar(4);holder.rotation.y=cfg.rot};// a ReorientationPlugin a tr.group-ot maga állítja, ezért külön szülő csoport viszi a játék koordinátáira
  const start=key=>{const L=window.TILES;if(!L){say('A 3D-csempe modul nem töltődött be',3);return false}
   tr=new L.TilesRenderer();tr.registerPlugin(new L.GoogleCloudAuthPlugin({apiToken:key,autoRefreshToken:true}));
   const dr=new L.DRACOLoader();dr.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');tr.registerPlugin(new L.GLTFExtensionsPlugin({dracoLoader:dr}));
@@ -2066,15 +2066,15 @@ TX.water.offset.set(0,0);
   tr.errorTarget=[24,12,6][QI]||12;
   tr.addEventListener('load-model',({scene:s})=>{s.traverse(o=>{if(o.isMesh){const m=o.material;o.material=new T.MeshBasicMaterial({map:m.map||null,color:m.map?0xffffff:m.color});o.castShadow=false;o.receiveShadow=false}})});
   tr.addEventListener('load-error',e=>{console.warn('tiles error',e&&e.error);say('Google 3D: hiba a betöltésnél (kulcs, számlázás vagy Map Tiles API?)',4)});
-  scene.add(tr.group);place();return true};
+  holder.add(tr.group);scene.add(holder);place();return true};
  const ask=()=>{if(document.getElementById('gkd'))return;const d=document.createElement('div');d.id='gkd';d.style.cssText='position:fixed;z-index:9;left:50%;top:30%;transform:translateX(-50%);background:#111d;color:#fff;font:14px system-ui,sans-serif;padding:16px;border-radius:12px;border:2px solid #1f6feb;width:min(420px,90vw)';
   d.innerHTML='<div style="font-weight:700;margin-bottom:8px">Google Map Tiles API kulcs</div><div style="font-size:12px;opacity:.8;margin-bottom:8px">Csak ebben a böngészőben marad meg.</div><input id="gki" type="password" autocomplete="off" style="width:100%;font-size:16px;padding:8px;border-radius:8px;border:0"><div style="margin-top:10px;text-align:right"><button id="gkc" style="font-size:15px;padding:8px 12px;margin-right:6px">Mégse</button><button id="gko" style="font-size:15px;padding:8px 12px;background:#1f6feb;color:#fff;border:0;border-radius:8px">Mehet</button></div>';
   document.body.appendChild(d);const i=d.querySelector('#gki');i.addEventListener('keydown',e=>e.stopPropagation());i.focus();d.querySelector('#gkc').onclick=()=>d.remove();d.querySelector('#gko').onclick=()=>{const k=i.value.trim();d.remove();if(!k)return;try{localStorage.setItem('gyorGKey',k)}catch(e){}toggle(k)}};
  const toggle=kk=>{if(!tr){let k=kk||(()=>{try{return localStorage.getItem('gyorGKey')}catch(e){return null}})();if(!k){ask();return}if(!start(k))return}
-  on=!on;tr.group.visible=on;for(const o of ST)o.visible=!on;say(on?'🏙️ Valódi 3D város: BE (Google)':'🏙️ Valódi 3D város: KI',2)};
+  on=!on;holder.visible=on;for(const o of ST)o.visible=!on;say(on?'🏙️ Valódi 3D város: BE (Google)':'🏙️ Valódi 3D város: KI',2)};
  window.__GT={toggle,cfg,save:()=>{localStorage.setItem('gyorGT',JSON.stringify(cfg));place()},forget:()=>localStorage.removeItem('gyorGKey'),
   tick:()=>{if(!tr||!on)return;tr.setCamera(camera);tr.setResolutionFromRenderer(camera,R3);camera.updateMatrixWorld();tr.update()},get tr(){return tr}};
- addEventListener('keydown',e=>{if(e.key.toLowerCase()==='g'&&!e.repeat)toggle()});
+ addEventListener('keydown',e=>{if(e.key.toLowerCase()==='g'&&!e.repeat)toggle();if(on&&(e.key==='PageUp'||e.key==='PageDown')){cfg.y+=e.key==='PageUp'?2:-2;__GT.save();say('3D város magassága: '+(cfg.y/4).toFixed(1)+' m',1)}});
  {const gb=document.createElement('div');gb.textContent='🏙️ Valódi 3D (G)';gb.style.cssText='position:fixed;z-index:4;right:10px;bottom:52px;background:#1f6feb;color:#fff;font:700 13px system-ui,sans-serif;padding:7px 12px;border-radius:16px;border:2px solid #111;cursor:pointer;user-select:none';
   gb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggle()});document.body.appendChild(gb)}}
  const b=document.createElement('div');b.textContent='📍 Javított helyek (J)';b.style.cssText='position:fixed;z-index:4;left:'+(innerWidth<640?'50%':'calc(50% - 40px)')+';top:8px;transform:translateX(-50%);background:#ffd23fdd;color:#111;font:700 13px system-ui,sans-serif;padding:7px 12px;border-radius:16px;border:2px solid #111;cursor:pointer;user-select:none';

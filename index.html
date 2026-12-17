@@ -1810,6 +1810,7 @@ const headM=new T.MeshStandardMaterial({color:'#fffbe8',emissive:'#fff6cc',emiss
 const redL=new T.MeshStandardMaterial({color:'#ff2b2b',emissive:'#ff2b2b',emissiveIntensity:2}),blueL=new T.MeshStandardMaterial({color:'#2b6bff',emissive:'#2b6bff',emissiveIntensity:2}),offL=new T.MeshStandardMaterial({color:'#333',roughness:.4});
 const BOX=new T.BoxGeometry(1,1,1),CYL=new T.CylinderGeometry(1,1,1,14);CYL.rotateX(Math.PI/2);
 function bx(g,m,sx,sy,sz,x,y,z,sh=true){const o=new T.Mesh(BOX,m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);o.castShadow=sh;o.receiveShadow=true;g.add(o);return o}
+const GZ=(e,x,y,b)=>window.__GT&&__GT.on?__GT.gz(e,x,y,b):b;// Google 3D módban a valódi felszín magassága (függőleges sugárral)
 const CARG={};function carMesh(c){const g=new T.Group(),L=c.L,Wd=c.Wd,van=c.kind==='van',sp=c.sport;const body=mc(c.col);
  if(c.kind==='moto'){g.rotation.order='YXZ';const wr=1.6,blk=mc('#1b1c1e'),chr=mc('#c9ccd0',{metalness:.9,roughness:.2});
   const wh=(x)=>{const w=new T.Mesh(CYL,tyre);w.scale.set(wr,wr,.7);w.position.set(x,wr,0);w.castShadow=true;g.add(w);const r=new T.Mesh(CYL,rim);r.scale.set(wr*.6,wr*.6,.75);r.position.set(x,wr,0);g.add(r);return[w,r]};
@@ -1860,7 +1861,7 @@ const CARG={};function carMesh(c){const g=new T.Group(),L=c.L,Wd=c.Wd,van=c.kind
   const top=van?by+bh/2+3.6:by+bh/2+2.1;g.userData.lb=[bx(g,redL,.8,.5,Wd*.38,-L*.04,top+.25,-Wd*.2,false),bx(g,blueL,.8,.5,Wd*.38,-L*.04,top+.25,Wd*.2,false)]}
  g.userData.gl=g.children.filter(o=>o.material===glass);g.userData.bm=g.children.filter(o=>o.material===body);scene.add(g);return g}
 function syncCars(){const on=(time*6|0)%2;
- for(const c of cars){let g=c._m;if(!g)g=c._m=carMesh(c);lay(c,c.x,c.y);g.position.set(c.x,c.hz+.7,c.y);g.rotation.y=-c.a;
+ for(const c of cars){let g=c._m;if(!g)g=c._m=carMesh(c);lay(c,c.x,c.y);g.position.set(c.x,GZ(c,c.x,c.y,c.hz)+.7,c.y);g.rotation.y=-c.a;
   const fw=c.vx*Math.cos(c.a)+c.vy*Math.sin(c.a);c.roll=(c.roll||0)+fw*(1/60)/1.35;
   if(g.userData.fw)for(const w of g.userData.fw){w.rotation.set(0,-c.st*.45,0)}
   const br=c.drv&&c.thr<0&&fw>1;for(const t of g.userData.tl)t.material=br?brakeM:tailM;
@@ -1885,7 +1886,7 @@ function pedMesh(shirt,skin,hair){const g=new T.Group(),pants=getM(pick(['#2c344
  bx(g,getM(shirt),1.05,2.6,1.75,0,4.8,0);const arms=[];for(const s of[-1,1]){const p=new T.Group();p.position.set(0,5.9,s*1.15);bx(p,getM(shirt),.55,2.4,.5,0,-1.2,0);g.add(p);arms.push(p)}
  const h=new T.Mesh(HEAD,getM(skin));h.scale.set(.55,.62,.55);h.position.set(0,6.75,0);h.castShadow=true;g.add(h);const hr=new T.Mesh(HEAD,getM(hair));hr.scale.set(.58,.45,.58);hr.position.set(-.08,7.05,0);g.add(hr);
  g.userData={legs,arms};scene.add(g);return g}
-function poseP(g,p,down,moving){const hg=lay(p,p.x,p.y);g.position.set(p.x,hg+.5,p.y);if(down){g.rotation.set(0,-p.a,Math.PI/2);g.position.y=hg+1.1;return}g.rotation.set(0,-p.a,0);
+function poseP(g,p,down,moving){const hg=GZ(p,p.x,p.y,lay(p,p.x,p.y));g.position.set(p.x,hg+.5,p.y);if(down){g.rotation.set(0,-p.a,Math.PI/2);g.position.y=hg+1.1;return}g.rotation.set(0,-p.a,0);
  const s=moving?Math.sin(p.ph)*.6:0;g.userData.legs[0].rotation.z=s;g.userData.legs[1].rotation.z=-s;g.userData.arms[0].rotation.z=-s*.8;g.userData.arms[1].rotation.z=s*.8}
 const PL={};
 function syncPeds(){const cx0=P.car?P.car.x:P.x,cy0=P.car?P.car.y:P.y;
@@ -2027,7 +2028,7 @@ function updCam(dt){if(cam.ov){const o=cam.ov;camera.position.set(o[0],o[1],o[2]
  const yaw=cam.yaw,sp=c?Math.hypot(c.vx,c.vy):0;
  let dist,ht,look;if(cam.mode===2){dist=1;ht=c?420:300;look=0}else if(cam.mode===1){dist=c?62+sp*.05:30;ht=c?26:16;look=c?6:6}else{dist=c?32+sp*.06:17;ht=c?11:8.5;look=c?5:5.5}
  const fr=rayFree(tx,ty,tx-Math.cos(yaw)*dist,ty-Math.sin(yaw)*dist);camD+=(dist*fr-camD)*Math.min(1,dt*(fr<1?12:3));
- const px=tx-Math.cos(yaw)*camD,py=ty-Math.sin(yaw)*camD;cam.x=tx;cam.y=ty;cam.h+=(ht-cam.h)*Math.min(1,dt*3);{const tz=(c?c.hz:P.hz);const z0=tz===undefined?hAt(tx,ty):tz;cam.g=(cam.g===undefined?z0:cam.g)+(z0-(cam.g===undefined?z0:cam.g))*Math.min(1,dt*6)}const cg=Math.max(cam.g,hT(px,py)+2-ht);
+ const px=tx-Math.cos(yaw)*camD,py=ty-Math.sin(yaw)*camD;cam.x=tx;cam.y=ty;cam.h+=(ht-cam.h)*Math.min(1,dt*3);{const tz=c?(c._gz??c.hz):(P._gz??P.hz);const z0=tz===undefined?hAt(tx,ty):tz;cam.g=(cam.g===undefined?z0:cam.g)+(z0-(cam.g===undefined?z0:cam.g))*Math.min(1,dt*6)}const cg=Math.max(cam.g,(window.__GT&&__GT.on?__GT.ground(px,py,cam.g+ht):hT(px,py))+2-ht);
  const sh=shake*.15;camera.position.set(px+(rand()-.5)*sh,cam.h+cg+(rand()-.5)*sh,py+(rand()-.5)*sh);
  if(cam.mode===2){camera.position.set(tx,cam.h+cam.g,ty+1);camera.up.set(Math.cos(yaw),0,Math.sin(yaw));camera.lookAt(tx,cam.g,ty)}
  else{camera.up.set(0,1,0);camera.lookAt(tx+Math.cos(yaw)*(c?14:6),look+cam.g,ty+Math.sin(yaw)*(c?14:6))}
@@ -2072,8 +2073,13 @@ TX.water.offset.set(0,0);
   document.body.appendChild(d);const i=d.querySelector('#gki');i.addEventListener('keydown',e=>e.stopPropagation());i.focus();d.querySelector('#gkc').onclick=()=>d.remove();d.querySelector('#gko').onclick=()=>{const k=i.value.trim();d.remove();if(!k)return;try{localStorage.setItem('gyorGKey',k)}catch(e){}toggle(k)}};
  const toggle=kk=>{if(!tr){let k=kk||(()=>{try{return localStorage.getItem('gyorGKey')}catch(e){return null}})();if(!k){ask();return}if(!start(k))return}
   on=!on;holder.visible=on;for(const o of ST)o.visible=!on;say(on?'🏙️ Valódi 3D város: BE (Google)':'🏙️ Valódi 3D város: KI',2)};
- window.__GT={toggle,cfg,save:()=>{localStorage.setItem('gyorGT',JSON.stringify(cfg));place()},forget:()=>localStorage.removeItem('gyorGKey'),
-  tick:()=>{if(!tr||!on)return;tr.setCamera(camera);tr.setResolutionFromRenderer(camera,R3);camera.updateMatrixWorld();tr.update()},get tr(){return tr}};
+ const rc=new T.Raycaster(),dn=new T.Vector3(0,-1,0),o3=new T.Vector3();let fr=0;
+ const hit=(x,y,top,far)=>{o3.set(x,top,y);rc.set(o3,dn);rc.far=far;const h=rc.intersectObject(tr.group,true);return h.length?h[0].point.y:null};
+ window.__GT={toggle,cfg,get on(){return on&&!!tr},
+  gz:(e,x,y,b)=>{const dx=x-camera.position.x,dy=y-camera.position.z;if(dx*dx+dy*dy>300*300)return e._gz??b;e._gf=(e._gf||0)+1;if(e!==P&&e!==P.car&&e._gz!=null&&(e._gf+fr)%3)return e._gz;
+   const ref=e._gz??b,v=hit(x,y,Math.max(ref,b)+10,60);if(v==null)return ref;e._gz=e._gz==null||Math.abs(v-e._gz)>30?v:e._gz+(v-e._gz)*.5;return e._gz},
+  ground:(x,y,top)=>{const v=hit(x,y,top+40,140);return v==null?hT(x,y):v},save:()=>{localStorage.setItem('gyorGT',JSON.stringify(cfg));place()},forget:()=>localStorage.removeItem('gyorGKey'),
+  tick:()=>{fr++;if(!tr||!on)return;tr.setCamera(camera);tr.setResolutionFromRenderer(camera,R3);camera.updateMatrixWorld();tr.update()},get tr(){return tr}};
  addEventListener('keydown',e=>{if(e.key.toLowerCase()==='g'&&!e.repeat)toggle();if(on&&(e.key==='PageUp'||e.key==='PageDown')){cfg.y+=e.key==='PageUp'?2:-2;__GT.save();say('3D város magassága: '+(cfg.y/4).toFixed(1)+' m',1)}});
  {const gb=document.createElement('div');gb.textContent='🏙️ Valódi 3D (G)';gb.style.cssText='position:fixed;z-index:4;right:10px;bottom:52px;background:#1f6feb;color:#fff;font:700 13px system-ui,sans-serif;padding:7px 12px;border-radius:16px;border:2px solid #111;cursor:pointer;user-select:none';
   gb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggle()});document.body.appendChild(gb)}}

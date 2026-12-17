@@ -891,7 +891,7 @@ for(let it=0;it<3;it++)for(const r of RST){const i=r[0];if(TH[i]===r[1])continue
 // Forrás: tools/bake (bake.js -> gz.bin, mkcorr.py -> gcorr.js; 16 egységes rács, fél egységben). Hidak, aluljárók, víz mentén elvékonyítva.
 if(window.GCORR&&!window.__noGC){const G=GCORR,b=atob(G.d),q=new Int8Array(b.length);for(let i=0;i<b.length;i++)q[i]=(b.charCodeAt(i)<<24)>>24;
  const at=(x,y)=>{const fx=clamp(x/G.s-.5,0,G.w-1.001),fy=clamp(y/G.s-.5,0,G.h-1.001),ix=fx|0,iy=fy|0,ax=fx-ix,ay=fy-iy,k=iy*G.w+ix;return((q[k]*(1-ax)+q[k+1]*ax)*(1-ay)+(q[k+G.w]*(1-ax)+q[k+G.w+1]*ax)*ay)/2};
- for(let i=0;i<TH.length;i++){if(WM[i])continue;const c=at(cx(i),cy(i));TH[i]+=c;TH0u[i]+=c}window.__GC=at}
+ for(let i=0;i<TH.length;i++){const c=at(cx(i),cy(i));if(BH[i]===BH[i])BH[i]+=c;if(WM[i])continue;TH[i]+=c;TH0u[i]+=c}window.__GC=at}// a hídpálya is együtt mozog a mért szinttel
 // támfalak: ahol két szomszédos cella között 75 cm-nél nagyobb a szintugrás (nem víz, nem épület, nem lépcső/gyalogút)
 const RWALL=[];
 {const gap=new Uint8Array(GW*GH);

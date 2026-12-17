@@ -75,6 +75,7 @@ body:not(.touch) .btn{display:none!important}
 </div>
 
 <script src="osm.js"></script>
+<script src="gcorr.js"></script>
 <script src="three-tiles.js"></script>
 <script>
 {
@@ -844,7 +845,7 @@ function smoothBox(bx0,bx1,by0,by1,keepPlaza){const X0=Math.floor(bx0/CS),X1=Mat
  const ha=Math.max(TH[cell(c[0],c[1])],WATERY+5),hb=Math.max(TH[cell(c[c.length-2],c[c.length-1])],WATERY+5),hw=r.w/2+3;
  for(let i=0;i+3<c.length;i+=2){const x0=c[i],y0=c[i+1],dx=c[i+2]-x0,dy=c[i+3]-y0,l=Math.hypot(dx,dy);if(l<.5)continue;const nx=-dy/l,ny=dx/l;
   for(let t=0;t<=l;t+=3){const s=(cum[i/2]+t)/L,h=ha+(hb-ha)*s,x=x0+dx*t/l,y=y0+dy*t/l;for(let o=-hw;o<=hw;o+=3){const j=cell(x+nx*o,y+ny*o);if(WM[j]||grid[j]||RKM[j]||BH[j]===BH[j])continue;TH[j]=h}}}}}
-window.__G={grid,surf,RKM,WM,UPM};// Káptalandomb Rába-parti sétánya (fotó: bende): a várfal folyó felőli lábánál vízszintes, kb. 1,5 m-rel a víz fölötti kavicsos sétány
+window.__G={grid,surf,RKM,WM,UPM,TH,BH};// Káptalandomb Rába-parti sétánya (fotó: bende): a várfal folyó felőli lábánál vízszintes, kb. 1,5 m-rel a víz fölötti kavicsos sétány
 {const sd=(c,x,y)=>{let m=1e9;for(let k=0;k+3<c.length;k+=2){const ax=c[k],ay=c[k+1],dx=c[k+2]-ax,dy=c[k+3]-ay,l2=dx*dx+dy*dy||1,t=clamp(((x-ax)*dx+(y-ay)*dy)/l2,0,1);m=Math.min(m,Math.hypot(ax+dx*t-x,ay+dy*t-y))}return m};
  const PROM=WATERY+6;for(const w of walls){if(w.c.length<20)continue;const X0=Math.max(1,((w.bb[0]-80)/CS)|0),X1=Math.min(GW-2,((w.bb[2]+80)/CS)|0),Y0=Math.max(1,((w.bb[1]-80)/CS)|0),Y1=Math.min(GH-2,((w.bb[3]+80)/CS)|0);
   for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const i=y*GW+x,px=(x+.5)*CS,py=(y+.5)*CS;if(WM[i]||grid[i]||RKM[i]||BH[i]===BH[i]||pipW(w.c,px,py))continue;if(px>2150&&py<1450)continue;// a Kastély-bástya felőli rész marad
@@ -886,6 +887,11 @@ for(const U of UNDERP){const R=-U.D/.08+U.Lt/2+40,x0=Math.max(1,((U.mx-R)/CS)|0)
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*GW+x;if(UPM[i]||UPM[i-1]||UPM[i+1]||UPM[i-GW]||UPM[i+GW]||BH[i]===BH[i]||surf[i]===1)continue;if(TH[i]<TH0u[i]-2){RST.push([i,TH[i]]);TH[i]=TH0u[i]}}}
 // keskeny, két bevágás közé szorult visszaállított sávok ne álljanak oszlopként: ha a szomszédok fele mély, maradjon lent
 for(let it=0;it<3;it++)for(const r of RST){const i=r[0];if(TH[i]===r[1])continue;let lo=0;for(const q of[i-1,i+1,i-GW,i+GW,i-GW-1,i-GW+1,i+GW-1,i+GW+1])if(TH[q]<TH[i]-8)lo++;if(lo>=4)TH[i]=r[1]}
+// Valódi talajszint: a Google fotórealisztikus 3D felszínéből (utakon/tereken 2 m-enként alulról mért magasság) számolt korrekció.
+// Forrás: tools/bake (bake.js -> gz.bin, mkcorr.py -> gcorr.js; 16 egységes rács, fél egységben). Hidak, aluljárók, víz mentén elvékonyítva.
+if(window.GCORR&&!window.__noGC){const G=GCORR,b=atob(G.d),q=new Int8Array(b.length);for(let i=0;i<b.length;i++)q[i]=(b.charCodeAt(i)<<24)>>24;
+ const at=(x,y)=>{const fx=clamp(x/G.s-.5,0,G.w-1.001),fy=clamp(y/G.s-.5,0,G.h-1.001),ix=fx|0,iy=fy|0,ax=fx-ix,ay=fy-iy,k=iy*G.w+ix;return((q[k]*(1-ax)+q[k+1]*ax)*(1-ay)+(q[k+G.w]*(1-ax)+q[k+G.w+1]*ax)*ay)/2};
+ for(let i=0;i<TH.length;i++){if(WM[i])continue;const c=at(cx(i),cy(i));TH[i]+=c;TH0u[i]+=c}window.__GC=at}
 // támfalak: ahol két szomszédos cella között 75 cm-nél nagyobb a szintugrás (nem víz, nem épület, nem lépcső/gyalogút)
 const RWALL=[];
 {const gap=new Uint8Array(GW*GH);

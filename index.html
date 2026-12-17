@@ -284,6 +284,9 @@ function explode(c){c.wreck=1;c.fire=0;c.vx*=.2;c.vy*=.2;c.drv=c===P.car?'player
  if(P.car===c){P.car=null;c.drv=null;P.x=c.x-Math.sin(c.a)*10;P.y=c.y+Math.cos(c.a)*10;if(solid(P.x,P.y)){P.x=c.x+Math.sin(c.a)*10;P.y=c.y-Math.cos(c.a)*10}P.down=2.5;say('Felrobbant az autó!',2.5)}
  else if(!P.car&&Math.hypot(P.x-c.x,P.y-c.y)<30)P.down=2;
  if(c.drv==='npc'||c.drv==='police')c.drv=null;addHeat(P.car===c||c.lastHitP?10:0)}
+// Google 3D módban a valódi falak is megállítják a játékost (vízszintes sugár a mozgás irányába)
+const gW=(e,x0,y0,x1,y1,r)=>!!(window.__GT&&__GT.on&&__GT.wall&&__GT.wall(e,x0,y0,x1,y1,r));
+const cHit=(c,x,y,a)=>carHits(c,x,y,a)||(c===P.car&&gW(c,c.x,c.y,x,y,c.L/2+1));
 function stepCar(c,dt){
  const fx=Math.cos(c.a),fy=Math.sin(c.a);let fwd=c.vx*fx+c.vy*fy,side=-c.vx*fy+c.vy*fx;const f0=fwd;
  if(c.fire>0){c.fire-=dt;if(c.fire<=0)explode(c)}
@@ -309,8 +312,8 @@ function stepCar(c,dt){
  const nx=Math.cos(na),ny=Math.sin(na);
  if(c.drv&&(Math.abs(side)>9||(c.hb&&spd>15)||(c.thr<0&&fwd>40&&c===P.car)))for(const s of[-1,1]){skids[skI]={x:c.x-nx*c.L*.32-ny*c.Wd*.42*s,y:c.y-ny*c.L*.32+nx*c.Wd*.42*s};skI=(skI+1)%1200}
  const X=c.x+c.vx*dt,Y=c.y+c.vy*dt;let bump=false;const pvx=c.vx,pvy=c.vy;
- if(!carHits(c,X,Y,na)){c.x=X;c.y=Y;c.a=na}
- else{bump=true;if(!carHits(c,X,c.y,na)){c.x=X;c.a=na;c.vy*=-.2;c.vx*=.9}else if(!carHits(c,c.x,Y,na)){c.y=Y;c.a=na;c.vx*=-.2;c.vy*=.9}else if(!carHits(c,c.x,c.y,na)){c.a=na;c.vx*=-.3;c.vy*=-.3}else{c.vx*=-.3;c.vy*=-.3}}
+ if(!cHit(c,X,Y,na)){c.x=X;c.y=Y;c.a=na}
+ else{bump=true;if(!cHit(c,X,c.y,na)){c.x=X;c.a=na;c.vy*=-.2;c.vx*=.9}else if(!cHit(c,c.x,Y,na)){c.y=Y;c.a=na;c.vx*=-.2;c.vy*=.9}else if(!cHit(c,c.x,c.y,na)){c.a=na;c.vx*=-.3;c.vy*=-.3}else{c.vx*=-.3;c.vy*=-.3}}
  const dv=Math.hypot(c.vx-pvx,c.vy-pvy);
  c.bump=bump&&spd>12;if(bump&&dv>10)hurt(c,(dv-10)*.7,pvx/(spd||1),pvy/(spd||1));
  if(bump&&spd>30){spark(c.x+nx*c.L/2,c.y+ny*c.L/2,6);if(c===P.car){shake=Math.min(10,spd/12);beep(90,.12,'sawtooth',.06)}}}
@@ -391,7 +394,7 @@ function updPlayer(dt){
  for(const c of cars)if(c!==P.car&&Math.hypot(c.vx,c.vy)>20&&Math.abs(c.x-P.x)<20&&Math.abs(c.y-P.y)<20&&pedHitBy(c,P)){P.down=1.6;spark(P.x,P.y,5,'#fff');beep(120,.15,'sawtooth',.07);return}
  let ix=(rt?1:0)-(lf?1:0),iy=(dn?1:0)-(up?1:0);if(Math.hypot(joy.x,joy.y)>.2){ix=joy.x;iy=joy.y}const cy0=Math.cos(cam.yaw),sy0=Math.sin(cam.yaw);let mx=cy0*-iy-sy0*ix,my=sy0*-iy+cy0*ix;
  const m=Math.hypot(mx,my);if(m>.1){const run=K('shift')||Math.hypot(joy.x,joy.y)>.85,sp=(run?24:9)*Math.min(1,m);P.a=Math.atan2(my,mx);
-  const nx=P.x+mx/Math.max(1,m)*sp*dt,ny=P.y+my/Math.max(1,m)*sp*dt,ok=(x,y)=>!solid(x-2,y-2)&&!solid(x+2,y-2)&&!solid(x-2,y+2)&&!solid(x+2,y+2);
+  const nx=P.x+mx/Math.max(1,m)*sp*dt,ny=P.y+my/Math.max(1,m)*sp*dt,ok=(x,y)=>!solid(x-2,y-2)&&!solid(x+2,y-2)&&!solid(x-2,y+2)&&!solid(x+2,y+2)&&!gW(P,P.x,P.y,x,y,3);
   if(ok(nx,ny)){P.x=nx;P.y=ny}else if(ok(nx,P.y))P.x=nx;else if(ok(P.x,ny))P.y=ny;P.ph+=dt*sp*.9}
  for(const c of cars){const dx=P.x-c.x,dy=P.y-c.y,d=Math.hypot(dx,dy);if(d<c.L/2+2&&d>0&&pedHitBy(c,P)){P.x+=dx/d*1.2;P.y+=dy/d*1.2}}}
 
@@ -2073,11 +2076,13 @@ TX.water.offset.set(0,0);
   document.body.appendChild(d);const i=d.querySelector('#gki');i.addEventListener('keydown',e=>e.stopPropagation());i.focus();d.querySelector('#gkc').onclick=()=>d.remove();d.querySelector('#gko').onclick=()=>{const k=i.value.trim();d.remove();if(!k)return;try{localStorage.setItem('gyorGKey',k)}catch(e){}toggle(k)}};
  const toggle=kk=>{if(!tr){let k=kk||(()=>{try{return localStorage.getItem('gyorGKey')}catch(e){return null}})();if(!k){ask();return}if(!start(k))return}
   on=!on;holder.visible=on;for(const o of ST)o.visible=!on;say(on?'🏙️ Valódi 3D város: BE (Google)':'🏙️ Valódi 3D város: KI',2)};
- const rc=new T.Raycaster(),dn=new T.Vector3(0,-1,0),o3=new T.Vector3();let fr=0;
+ const rc=new T.Raycaster(),dn=new T.Vector3(0,-1,0),o3=new T.Vector3(),hd=new T.Vector3(),wn=new T.Vector3();let fr=0;
  const hit=(x,y,top,far)=>{o3.set(x,top,y);rc.set(o3,dn);rc.far=far;const h=rc.intersectObject(tr.group,true);return h.length?h[0].point.y:null};
  window.__GT={toggle,cfg,get on(){return on&&!!tr},
   gz:(e,x,y,b)=>{const dx=x-camera.position.x,dy=y-camera.position.z;if(dx*dx+dy*dy>300*300)return e._gz??b;e._gf=(e._gf||0)+1;if(e!==P&&e!==P.car&&e._gz!=null&&(e._gf+fr)%3)return e._gz;
    const ref=e._gz??b,v=hit(x,y,Math.max(ref,b)+10,60);if(v==null)return ref;e._gz=e._gz==null||Math.abs(v-e._gz)>30?v:e._gz+(v-e._gz)*.5;return e._gz},
+  wall:(e,x0,y0,x1,y1,r)=>{const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy);if(L<1e-4)return false;const b=e._gz??e.hz??hT(x0,y0),far=L+r;hd.set(dx/L,0,dy/L);let d0=null;
+   for(const zh of[9,14]){o3.set(x0,b+zh,y0);rc.set(o3,hd);rc.far=far;const h=rc.intersectObject(tr.group,true);let ok=null;for(const q of h){if(!q.face)continue;wn.copy(q.face.normal).transformDirection(q.object.matrixWorld);if(Math.abs(wn.y)<.4){ok=q.distance;break}}if(ok==null)return false;if(d0!=null&&Math.abs(ok-d0)>5)return false;d0=ok}return true},
   ground:(x,y,top)=>{const v=hit(x,y,top+40,140);return v==null?hT(x,y):v},save:()=>{localStorage.setItem('gyorGT',JSON.stringify(cfg));place()},forget:()=>localStorage.removeItem('gyorGKey'),
   tick:()=>{fr++;if(!tr||!on)return;tr.setCamera(camera);tr.setResolutionFromRenderer(camera,R3);camera.updateMatrixWorld();tr.update()},get tr(){return tr}};
  addEventListener('keydown',e=>{if(e.key.toLowerCase()==='g'&&!e.repeat)toggle();if(on&&(e.key==='PageUp'||e.key==='PageDown')){cfg.y+=e.key==='PageUp'?2:-2;__GT.save();say('3D város magassága: '+(cfg.y/4).toFixed(1)+' m',1)}});

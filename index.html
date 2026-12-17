@@ -740,6 +740,11 @@ const UNDERP=[];window.__U=UNDERP;const TH0u=TH.slice(),UPM=new Uint8Array(TH.le
 {const add=[];for(let y=6;y<GH-6;y++)for(let x=6;x<GW-6;x++){const i=y*GW+x;if(UPM[i]||grid[i])continue;let best=null;
  for(const st of[1,GW]){let a=-1,b=-1;for(let k=1;k<=5;k++){if(a<0&&UPM[i-k*st])a=i-k*st;if(b<0&&UPM[i+k*st])b=i+k*st}if(a>=0&&b>=0){const v=(TH[a]+TH[b])/2;if(v<TH[i]-1&&(best===null||v<best))best=v}}
  if(best!==null)add.push([i,best])}for(const[i,v]of add){TH[i]=v;UPM[i]=1}}
+// Valódi talajszint: a Google fotórealisztikus 3D felszínéből (utakon/tereken 2 m-enként alulról mért magasság) számolt korrekció.
+// Forrás: tools/bake (bake.js -> gz.bin, mkcorr.py -> gcorr.js; 16 egységes rács, fél egységben). Hidak, aluljárók, víz mentén elvékonyítva.
+if(window.GCORR&&!window.__noGC){const G=GCORR,b=atob(G.d),q=new Int8Array(b.length);for(let i=0;i<b.length;i++)q[i]=(b.charCodeAt(i)<<24)>>24;
+ const at=(x,y)=>{const fx=clamp(x/G.s-.5,0,G.w-1.001),fy=clamp(y/G.s-.5,0,G.h-1.001),ix=fx|0,iy=fy|0,ax=fx-ix,ay=fy-iy,k=iy*G.w+ix;return((q[k]*(1-ax)+q[k+1]*ax)*(1-ay)+(q[k+G.w]*(1-ax)+q[k+G.w+1]*ax)*ay)/2};
+ for(let i=0;i<TH.length;i++){const c=at(cx(i),cy(i));if(WM[i])continue;TH[i]+=c;TH0u[i]+=c}window.__GC=at}// a hidak pályája ezután a már igazított hídfő-szintekből számolódik
 // hidak: ívelt pálya magassága a hossz mentén; ahol út fut a híd alatt, a híd megemelkedik, az út lesüllyed (aluljáró)
 const bridges=[];const RAMP=.14,CLR=20;
 const segX=(ax,ay,bx,by,cx2,cy2,dx2,dy2)=>{const r1x=bx-ax,r1y=by-ay,r2x=dx2-cx2,r2y=dy2-cy2,den=r1x*r2y-r1y*r2x;if(Math.abs(den)<1e-9)return null;const t=((cx2-ax)*r2y-(cy2-ay)*r2x)/den,u=((cx2-ax)*r1y-(cy2-ay)*r1x)/den;return t>=0&&t<=1&&u>=0&&u<=1?[t,u]:null};
@@ -887,11 +892,6 @@ for(const U of UNDERP){const R=-U.D/.08+U.Lt/2+40,x0=Math.max(1,((U.mx-R)/CS)|0)
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*GW+x;if(UPM[i]||UPM[i-1]||UPM[i+1]||UPM[i-GW]||UPM[i+GW]||BH[i]===BH[i]||surf[i]===1)continue;if(TH[i]<TH0u[i]-2){RST.push([i,TH[i]]);TH[i]=TH0u[i]}}}
 // keskeny, két bevágás közé szorult visszaállított sávok ne álljanak oszlopként: ha a szomszédok fele mély, maradjon lent
 for(let it=0;it<3;it++)for(const r of RST){const i=r[0];if(TH[i]===r[1])continue;let lo=0;for(const q of[i-1,i+1,i-GW,i+GW,i-GW-1,i-GW+1,i+GW-1,i+GW+1])if(TH[q]<TH[i]-8)lo++;if(lo>=4)TH[i]=r[1]}
-// Valódi talajszint: a Google fotórealisztikus 3D felszínéből (utakon/tereken 2 m-enként alulról mért magasság) számolt korrekció.
-// Forrás: tools/bake (bake.js -> gz.bin, mkcorr.py -> gcorr.js; 16 egységes rács, fél egységben). Hidak, aluljárók, víz mentén elvékonyítva.
-if(window.GCORR&&!window.__noGC){const G=GCORR,b=atob(G.d),q=new Int8Array(b.length);for(let i=0;i<b.length;i++)q[i]=(b.charCodeAt(i)<<24)>>24;
- const at=(x,y)=>{const fx=clamp(x/G.s-.5,0,G.w-1.001),fy=clamp(y/G.s-.5,0,G.h-1.001),ix=fx|0,iy=fy|0,ax=fx-ix,ay=fy-iy,k=iy*G.w+ix;return((q[k]*(1-ax)+q[k+1]*ax)*(1-ay)+(q[k+G.w]*(1-ax)+q[k+G.w+1]*ax)*ay)/2};
- for(let i=0;i<TH.length;i++){const c=at(cx(i),cy(i));if(BH[i]===BH[i])BH[i]+=c;if(WM[i])continue;TH[i]+=c;TH0u[i]+=c}window.__GC=at}// a hídpálya is együtt mozog a mért szinttel
 // támfalak: ahol két szomszédos cella között 75 cm-nél nagyobb a szintugrás (nem víz, nem épület, nem lépcső/gyalogút)
 const RWALL=[];
 {const gap=new Uint8Array(GW*GH);

@@ -905,6 +905,14 @@ window.__THpre=TH.slice();// a régi várfal koronája a korábbi (bende által 
 if(window.GFIX&&!window.__noGC){const G=GFIX,b=atob(G.d),q=new Int8Array(b.length);for(let i=0;i<b.length;i++)q[i]=b.charCodeAt(i)<<24>>24;
  const f=(x,y)=>{const u=clamp((x-G.x0)/G.s-.5,0,G.w-1.001),v=clamp((y-G.y0)/G.s-.5,0,G.h-1.001),i=u|0,j=v|0,a=u-i,c=v-j,Q=(i,j)=>q[j*G.w+i]/2;return(Q(i,j)*(1-a)+Q(i+1,j)*a)*(1-c)+(Q(i,j+1)*(1-a)+Q(i+1,j+1)*a)*c};
  const X1=G.x0+G.w*G.s,Y1=G.y0+G.h*G.s;for(let i=0;i<TH.length;i++){if(WM[i])continue;const x=cx(i),y=cy(i);if(x<G.x0||y<G.y0||x>=X1||y>=Y1)continue;const c=f(x,y);TH[i]+=c;TH0u[i]+=c}}
+// Káptalandomb Rába-parti sétány (bende 6 fotója, 2026-12-18): a várfal (támfal) tövében ~1 m-rel az utcaszint alatt vízszintes sétány, előtte kockaköves rézsű 1:2-ben le az alsó parti útig (víz fölött 1,5 m), ahonnan a víz. Google-mérés: a fal töve kb. -4.
+{const w0=walls.find(w=>w.c.length>=40&&w.c[0]>2200&&w.c[0]<2300);window.__RP=[];if(w0){const c=w0.c,P=-4,L=WATERY+6,X0=Math.floor(1400/CS),X1=Math.floor(2250/CS),Y0=Math.floor(1050/CS),Y1=Math.floor(2400/CS);
+ const sd=(x,y)=>{let m=1e9;for(let k=0;k+3<c.length;k+=2){const ax=c[k],ay=c[k+1];if(ax>2150&&ay<1450)continue;const dx=c[k+2]-ax,dy=c[k+3]-ay,l2=dx*dx+dy*dy||1,t=clamp(((x-ax)*dx+(y-ay)*dy)/l2,0,1);m=Math.min(m,Math.hypot(ax+dx*t-x,ay+dy*t-y))}return m};
+ // víztávolság (BFS a cellarácson)
+ const DW=new Float32Array(GW*GH).fill(1e9),Q=[];for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const i=y*GW+x;if(WM[i]){DW[i]=0;Q.push(i)}}
+ for(let h=0;h<Q.length;h++){const i=Q[h],x=i%GW,y=(i/GW)|0;for(const[ox,oy,dd]of[[1,0,8],[-1,0,8],[0,1,8],[0,-1,8],[1,1,11.3],[1,-1,11.3],[-1,1,11.3],[-1,-1,11.3]]){const X=x+ox,Y=y+oy;if(X<X0||X>X1||Y<Y0||Y>Y1)continue;const j=Y*GW+X,v=DW[i]+dd;if(v<DW[j]&&v<200){DW[j]=v;Q.push(j)}}}
+ for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const i=y*GW+x;if(WM[i]||BH[i]===BH[i]||surf[i]===1)continue;const px=(x+.5)*CS,py=(y+.5)*CS,d=sd(px,py),dw=DW[i];if(grid[i]){if(grid[i]===1&&d<=WALLW/2+4&&dw<150){const dd=P-TH[i];TH[i]=P;TH0u[i]+=dd}continue}if(pipW(c,px,py))continue;if(d>WALLW/2+90||dw>150)continue;
+  const h=dw<=12?L:Math.min(P,L+(dw-12)*.5),z=h>=P-.01&&d<WALLW/2+34?2:1;const dd=h-TH[i];TH[i]=h;TH0u[i]+=dd;__RP.push([i,z])}}}
 // árvízvédelmi fal (Móricz Zs. rakpart): a fal két oldala közt éles lépcső; a késői korrekció rácsa a falon át rámpát húzott (lejtős fű + átszúró parkolósáv = fekete foltok)
 {const T0=TH.slice(),hq=(x,y)=>T0[cell(clamp(x,0,W-1),clamp(y,0,H-1))];
  for(const w of walls){const c=w.c;if(!(c[0]>3090&&c[1]<860))continue;for(let i=0;i+3<c.length;i+=2){const x0=c[i],y0=c[i+1],dx=c[i+2]-x0,dy=c[i+3]-y0,l=Math.hypot(dx,dy);if(l<.1)continue;const nx=-dy/l,ny=dx/l,o=WALLW/2;
@@ -1288,7 +1296,7 @@ function sidewalks(g,gk,r){const c=r.c,hw=r.w/2,SW=7,h0=.7,h1=1.32,T=14+hw;let L
   for(let k=0;k<n;k++){const x=c[2*k],y=c[2*k+1];if(x>2740&&x<2790&&y>985&&y<1035)tv[k]=Math.min(tv[k],hT(2766,1072)+M)}if(cur)TH.set(cur);(window.__WT=window.__WT||[]).push({c:Array.from(c),tv:tv.slice()});// a Dunakapu-fal nyugati csonkja csak mellvéd a tér szintjén
   for(let i=0;i<n-1;i++){const x0=c[2*i],y0=c[2*i+1],x1=c[2*i+2],y1=c[2*i+3],dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy);if(l<.1)continue;
   // a Kastély-bástya és a Dunakapu fala vörös tégla, a Rába-parti (Püspökvár alatti) szakaszok szürke kőfal (fotó: bende)
-  const gb=((x0+x1)/2>2100&&(y0+y1)/2<1420)&&x0<=2700?gbB:gbK;// a Dunakapu fala is világos kő (fotó)
+  const gb=(((x0+x1)/2>2100&&(y0+y1)/2<1420)&&x0<=2700)||((y0+y1)/2>2060&&(x0+x1)/2<2100)?gbB:gbK/* a Bécsi kapu felőli bástyavég (Sforza) vörös tégla, fehér kő lábazattal (fotó, 2026-12-18) */;// a Dunakapu fala is világos kő (fotó)
   const nx=-dy/l*WALLW/2,ny=dx/l*WALLW/2,P1=[x0+nx,y0+ny],P2=[x1+nx,y1+ny],P3=[x1-nx,y1-ny],P4=[x0-nx,y0-ny],ta=tv[i],tb=tv[i+1],TT=[ta,tb,tb,ta];
   // rézsűs (ferde) falláb, mint a valódi bástyáknál: az alja 2,5 m-rel kijjebb áll, így eltakarja a terep lépcsőit is
   const fl=(y0+y1)/2<860&&(x0+x1)/2>3090,ux=fl?0:nx/(WALLW/2)*10,uy=fl?0:ny/(WALLW/2)*10,PB=[[P1[0]+ux,P1[1]+uy],[P2[0]+ux,P2[1]+uy],[P3[0]-ux,P3[1]-uy],[P4[0]-ux,P4[1]-uy]];
@@ -1742,6 +1750,21 @@ function benGable(ax,t,px,py,off,s,sgn){const g=new T.Group(),cx=ax.mx+ax.ux*t+p
    addM(scene,GCY,pm,x,h+9,y,.45,18,.45);addM(scene,GB1,yb,x,h+15.4,y,2.2,5.6,.5,ry);addM(scene,GB1,hm,x+a.ux*.5,h+15.4,y+a.uy*.5,1.5,5,1.2,ry);
    addM(scene,GSP,lr,x+a.ux*1.15,h+17.2,y+a.uy*1.15,.5,.5,.5);addM(scene,GSP,la,x+a.ux*1.15,h+15.4,y+a.uy*1.15,.5,.5,.5);addM(scene,GSP,lg,x+a.ux*1.15,h+13.6,y+a.uy*1.15,.5,.5,.5);cnt++}}
  window.__TL=cnt;window.__TLP=put}
+// Káptalandomb Rába-parti sétány burkolata: kockaköves rézsű, világos sétány a fal tövében, lámpák és padok (fotók)
+if(window.__RP&&__RP.length){const gS=new GB(),gP=new GB(),cs=new T.Color('#c9c4b8'),cp=new T.Color('#e2ded5'),lamps=[],benches=[];
+ for(const[i,z]of __RP){if(!z)continue;const x=(i%GW)*CS,y=((i/GW)|0)*CS,g=z===1?gS:gP,o=z===1?.9:.5,H=(a,b)=>hT(a,b)+o;g.quad([x,H(x,y),y],[x,H(x,y+CS),y+CS],[x+CS,H(x+CS,y+CS),y+CS],[x+CS,H(x+CS,y),y],[x/16,y/16],[x/16,(y+CS)/16],[(x+CS)/16,(y+CS)/16],[(x+CS)/16,y/16],z===1?cs:cp)}
+ // lámpák/padok a sétány külső szélén, kb. 25 m-enként
+ const pr=__RP.filter(([i,z])=>z===2).map(([i])=>[(i%GW+.5)*CS,(((i/GW)|0)+.5)*CS]);pr.sort((a,b)=>a[1]-b[1]||a[0]-b[0]);const used=[];
+ for(const[x,y]of pr){if(used.some(([u,v])=>Math.hypot(u-x,v-y)<100))continue;let nW=false;for(const[ox,oy]of[[8,0],[-8,0],[0,8],[0,-8]])if(__RP.some(([j,z])=>z===1&&j===cell(x+ox,y+oy)))nW=true;if(!nW)continue;used.push([x,y]);lamps.push([x,y])}
+ gS.mesh(MAT({map:TX.cob,vertexColors:true}),0,1);gP.mesh(MAT({map:TX.pave,vertexColors:true}),0,1);
+ const iron=MAT({color:'#1f2326',metalness:.5,roughness:.5}),wood=MAT({color:'#6f5034'});
+ for(const[x,y]of lamps){const h=hT(x,y);addM(scene,GCY,iron,x,h+9,y,.35,18,.35);addM(scene,GSP,lampM,x,h+18.4,y,.9,.9,.9);addM(scene,GB1,wood,x+6,h+1.8,y,2,.5,7);addM(scene,GB1,iron,x+6,h+.9,y,1.6,1.8,6)}window.__RPL=lamps.length}
+// Bécsi kapu felőli bástyavég (bende fotója, 2026-12-18): fehér kő lábazat, a déli homlokzaton két boltíves kapu
+{const w0=walls.find(w=>w.c.length>=40&&w.c[0]>2200&&w.c[0]<2300);if(w0){const c=w0.c,st=MAT({color:'#e6e1d4',roughness:.9}),dk=MAT({color:'#1d1a18',roughness:1}),fr=MAT({color:'#d9d3c3'});
+ for(let k=0;k+3<c.length;k+=2){const x0=c[k],y0=c[k+1],x1=c[k+2],y1=c[k+3],mx=(x0+x1)/2,my=(y0+y1)/2;if(!(my>2060&&mx<2100))continue;const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy);if(l<4)continue;const a=Math.atan2(-dy,dx),nx=-dy/l,ny=dx/l;
+  const hA=hT(mx+nx*(WALLW/2+12),my+ny*(WALLW/2+12)),hB=hT(mx-nx*(WALLW/2+12),my-ny*(WALLW/2+12)),h=Math.min(hA,hB);addM(scene,GB1,st,mx,h+1.2,my,l+1,6,WALLW+21,a);
+  if(Math.abs(x0-2012)<3&&Math.abs(y0-2306)<3){const sg=hA<hB?1:-1;for(const t of[.62,.84]){const px=x0+dx*t+nx*sg*(WALLW/2+.3),py=y0+dy*t+ny*sg*(WALLW/2+9),g=hT(px+nx*sg*6,py+ny*sg*6);
+   addM(scene,GB1,fr,px,g+4.5,py,10,9,3,a);addM(scene,GC8,fr,px,g+9,py,5,3,5,a).rotation.set(Math.PI/2,0,-a,'YXZ');addM(scene,GB1,dk,px+nx*sg*.6,g+4.2,py+ny*sg*.6,7.6,8.4,3,a);addM(scene,GC8,dk,px+nx*sg*.6,g+8.4,py+ny*sg*.6,3.8,3,3.8,a).rotation.set(Math.PI/2,0,-a,'YXZ')}}}}}
 // ---- hidak: ívelt pálya oldalfallal, korláttal, pillérekkel ----
 {const gb=new GB(),gF2=new GB(),posts=[],piers=[],colD=new T.Color('#5b6166'),colW=new T.Color('#ecebe6'),fc=new T.Color('#b8b2a6');let col=colD;
  const colG=new T.Color('#2f6f5f'),colL=new T.Color('#c3c7c9');// Street View: Petőfi fehér, Rába kettős híd zöld korlát, Jedlik ezüstszürke

@@ -920,6 +920,9 @@ if(window.GFIX&&!window.__noGC){const G=GFIX,b=atob(G.d),q=new Int8Array(b.lengt
    const ma=A.sort((p,q)=>p-q)[1],mb=B.sort((p,q)=>p-q)[1],sd=ma<mb?1:-1,lo=Math.min(ma,mb),hi=Math.max(ma,mb);if(hi-lo<4)continue;
    for(let d=o-3;d<=o+40;d+=3){const q=cell(clamp(px+nx*sd*d,0,W-1),clamp(py+ny*sd*d,0,H-1));if(WM[q]||BH[q]===BH[q])continue;const v=lo+(d>o+30?(T0[q]-lo)*0:0);if(TH[q]>v){const dd=v-TH[q];TH[q]+=dd;TH0u[q]+=dd}}
    for(let d=o-3;d<=o+32;d+=3){const q=cell(clamp(px-nx*sd*d,0,W-1),clamp(py-ny*sd*d,0,H-1));if(WM[q]||BH[q]===BH[q]||grid[q]===2)continue;if(TH[q]<hi){const dd=hi-TH[q];TH[q]+=dd;TH0u[q]+=dd}}}}}}
+// Móricz Zs. rakpart: a fal menti sávban a magányos rács-cellák (OSM árvízvédelmi falcsonkok) terepe a szomszédok mediánjára, különben tüskék/gödrök maradtak
+for(let it=0;it<2;it++)for(let y=Math.floor(300/CS);y<=Math.floor(900/CS);y++)for(let x=Math.floor(3050/CS);x<=Math.floor(3950/CS);x++){const i=y*GW+x;if(WM[i])continue;const v=[];let g=0;for(const q of[i-1,i+1,i-GW,i+GW,i-GW-1,i-GW+1,i+GW-1,i+GW+1]){if(grid[q]||WM[q])g++;else v.push(TH[q])}
+ if(v.length<4)continue;v.sort((a,b)=>a-b);const m=v[v.length>>1];if(grid[i]||Math.abs(TH[i]-m)>3){const d=m-TH[i];TH[i]=m;TH0u[i]+=d}}
 // parkolók (OSM amenity=parking): a terep a poligonon belül sík (legkisebb négyzetes sík), különben a ráterített aszfalt a lejtős fű alól foltokban (fekete cikcakk) látszott ki, pl. Móricz Zs. rakpart
 {const pp=(c,x,y)=>{let r=false;for(let i=0,j=c.length-2;i<c.length;j=i,i+=2){const xi=c[i],yi=c[i+1],xj=c[j],yj=c[j+1];if(((yi>y)!=(yj>y))&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)r=!r}return r};let np=0;
  for(const a of areas){if(a.k!=='parking')continue;const[x0,y0,x1,y1]=a.bb,ids=[];for(let y=Math.max(0,Math.floor(y0/CS)-1);y<=Math.min(GH-1,Math.ceil(y1/CS)+1);y++)for(let x=Math.max(0,Math.floor(x0/CS)-1);x<=Math.min(GW-1,Math.ceil(x1/CS)+1);x++){const i=y*GW+x;if(WM[i]||BH[i]===BH[i]||UPM[i])continue;if(pp(a.c,(x+.5)*CS,(y+.5)*CS))ids.push(i)}
@@ -1283,7 +1286,7 @@ function sidewalks(g,gk,r){const c=r.c,hw=r.w/2,SW=7,h0=.7,h1=1.32,T=14+hw;let L
    for(let s=-hw;s<hw;s+=5){const cx0=n.x+ux*d+px*s,cy0=n.y+uy*d+py*s;if(Math.abs(hAt(cx0,cy0)-hT(cx0,cy0))>1||Math.abs(hT(cx0-ux*6,cy0-uy*6)-hT(cx0+ux*6,cy0+uy*6))>2.5)continue;ribbon(gM,[cx0-ux*6,cy0-uy*6,cx0+ux*6,cy0+uy*6],2.4,.8,8,false)}}}
  gSW.mesh(MAT({map:TX.cob,color:'#c9c6c0',side:T.DoubleSide}));gK.mesh(MAT({map:TX.curb,color:'#dcd8cf',side:T.DoubleSide}));gC.mesh(MAT({map:TX.curb,color:'#d6d1c6'}));roadM=MAT({map:TX.asph,roughness:.85});gR.mesh(roadM);gF.mesh(MAT({map:TX.pave,color:'#cfc6b4'}));gS.mesh(MAT({map:TX.flat,color:'#c4bdae',side:T.DoubleSide}),1);gM.mesh(MAT({color:'#eeeeea',roughness:.6}))}
 // ---- városfal ----
-{const gbB=new GB(),gbK=new GB(),hh=8*M,col=new T.Color('#ffffff'),DKW=new T.Color('#e8d6a8');// a Dunakapu fala sárgás mészkő (Street View)
+{const gbB=new GB(),gbK=new GB(),gbC=new GB(),hh=8*M,col=new T.Color('#ffffff'),DKW=new T.Color('#e8d6a8');// a Dunakapu fala sárgás mészkő (Street View)
  // a fal tetője: ha a két oldal szintje eltér (támfalként áll, pl. Dunakapu tér – rakpart), a magas oldal + 1,2 m mellvéd; egyébként 7 m
  const sides=(x,y)=>{let lo=1e9,hi=-1e9;for(let a=0;a<6.3;a+=.785){const h=hT(x+Math.cos(a)*(WALLW/2+36),y+Math.sin(a)*(WALLW/2+36));lo=Math.min(lo,h);hi=Math.max(hi,h)}return[lo,hi]};
  const wB=(x,y)=>sides(x,y)[0],wT=(x,y)=>{const[lo,hi]=sides(x,y);if(y<860&&x>3090)return hi+1.2*M;/* rakparti árvízvédelmi fal: mellvéd a magasabb oldal fölött */return hi-lo>4?hi+1.2*M:hT(x,y)+hh};
@@ -1296,13 +1299,13 @@ function sidewalks(g,gk,r){const c=r.c,hw=r.w/2,SW=7,h0=.7,h1=1.32,T=14+hw;let L
   for(let k=0;k<n;k++){const x=c[2*k],y=c[2*k+1];if(x>2740&&x<2790&&y>985&&y<1035)tv[k]=Math.min(tv[k],hT(2766,1072)+M)}if(cur)TH.set(cur);(window.__WT=window.__WT||[]).push({c:Array.from(c),tv:tv.slice()});// a Dunakapu-fal nyugati csonkja csak mellvéd a tér szintjén
   for(let i=0;i<n-1;i++){const x0=c[2*i],y0=c[2*i+1],x1=c[2*i+2],y1=c[2*i+3],dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy);if(l<.1)continue;
   // a Kastély-bástya és a Dunakapu fala vörös tégla, a Rába-parti (Püspökvár alatti) szakaszok szürke kőfal (fotó: bende)
-  const gb=(((x0+x1)/2>2100&&(y0+y1)/2<1420)&&x0<=2700)||((y0+y1)/2>2060&&(x0+x1)/2<2100)?gbB:gbK/* a Bécsi kapu felőli bástyavég (Sforza) vörös tégla, fehér kő lábazattal (fotó, 2026-12-18) */;// a Dunakapu fala is világos kő (fotó)
+  const gb=((y0+y1)/2<860&&(x0+x1)/2>3090)?gbC:(((x0+x1)/2>2100&&(y0+y1)/2<1420)&&x0<=2700)||((y0+y1)/2>2060&&(x0+x1)/2<2100)?gbB:gbK/* a Bécsi kapu felőli bástyavég (Sforza) vörös tégla, fehér kő lábazattal (fotó, 2026-12-18) */;// a Dunakapu fala is világos kő (fotó)
   const nx=-dy/l*WALLW/2,ny=dx/l*WALLW/2,P1=[x0+nx,y0+ny],P2=[x1+nx,y1+ny],P3=[x1-nx,y1-ny],P4=[x0-nx,y0-ny],ta=tv[i],tb=tv[i+1],TT=[ta,tb,tb,ta];
   // rézsűs (ferde) falláb, mint a valódi bástyáknál: az alja 2,5 m-rel kijjebb áll, így eltakarja a terep lépcsőit is
   const fl=(y0+y1)/2<860&&(x0+x1)/2>3090,ux=fl?0:nx/(WALLW/2)*10,uy=fl?0:ny/(WALLW/2)*10,PB=[[P1[0]+ux,P1[1]+uy],[P2[0]+ux,P2[1]+uy],[P3[0]-ux,P3[1]-uy],[P4[0]-ux,P4[1]-uy]];
   const PP=[P1,P2,P3,P4];for(let e=0;e<4;e++){const a=PP[e],b=PP[(e+1)%4],ab=PB[e],bb=PB[(e+1)%4];const L=Math.hypot(b[0]-a[0],b[1]-a[1])/(hh*1.25);gb.quad([ab[0],wB(a[0],a[1])-4,ab[1]],[a[0],TT[e],a[1]],[b[0],TT[(e+1)%4],b[1]],[bb[0],wB(b[0],b[1])-4,bb[1]],[0,0],[0,1],[L,1],[L,0],x0>2700?DKW:col)}
   gb.quad([P1[0],ta,P1[1]],[P4[0],ta,P4[1]],[P3[0],tb,P3[1]],[P2[0],tb,P2[1]],[0,0],[0,1],[1,1],[1,0],col)}}
- gbB.mesh(MAT({map:TX.brick,vertexColors:true,side:T.DoubleSide}),1);gbK.mesh(MAT({map:TX.stone,vertexColors:true,side:T.DoubleSide}),1)
+ gbB.mesh(MAT({map:TX.brick,vertexColors:true,side:T.DoubleSide}),1);gbC.mesh(MAT({color:'#c4c0b6',emissive:'#4a4844',emissiveIntensity:.6,side:T.DoubleSide,roughness:.95}),1);/* Móricz Zs. rakpart árvízvédelmi fala: sima beton (Mapillary 2016) */gbK.mesh(MAT({map:TX.stone,vertexColors:true,side:T.DoubleSide}),1)
  // Bécsi kapu tér: kis fehér kerítés (bende fotója), 1,1 m: oszlopok + két korlát
  {const fm=MAT({color:'#f4f2ec'}),H=1.1*M;for(const[x0,y0,x1,y1]of FENCE){const l=Math.hypot(x1-x0,y1-y0),a=Math.atan2(y1-y0,x1-x0),n=Math.ceil(l/8);
   for(let k=0;k<=n;k++){const x=x0+(x1-x0)*k/n,y=y0+(y1-y0)*k/n,p=new T.Mesh(new T.BoxGeometry(.5,H,.5),fm);p.position.set(x,hT(x,y)+H/2,y);scene.add(p)}
@@ -1765,6 +1768,15 @@ if(window.__RP&&__RP.length){const gS=new GB(),gP=new GB(),cs=new T.Color('#c9c4
   const hA=hT(mx+nx*(WALLW/2+12),my+ny*(WALLW/2+12)),hB=hT(mx-nx*(WALLW/2+12),my-ny*(WALLW/2+12)),h=Math.min(hA,hB);addM(scene,GB1,st,mx,h+1.2,my,l+1,6,WALLW+21,a);
   if(Math.abs(x0-2012)<3&&Math.abs(y0-2306)<3){const sg=hA<hB?1:-1;for(const t of[.62,.84]){const px=x0+dx*t+nx*sg*(WALLW/2+.3),py=y0+dy*t+ny*sg*(WALLW/2+9),g=hT(px+nx*sg*6,py+ny*sg*6);
    addM(scene,GB1,fr,px,g+4.5,py,10,9,3,a);addM(scene,GC8,fr,px,g+9,py,5,3,5,a).rotation.set(Math.PI/2,0,-a,'YXZ');addM(scene,GB1,dk,px+nx*sg*.6,g+4.2,py+ny*sg*.6,7.6,8.4,3,a);addM(scene,GC8,dk,px+nx*sg*.6,g+8.4,py+ny*sg*.6,3.8,3,3.8,a).rotation.set(Math.PI/2,0,-a,'YXZ')}}}}}
+// Móricz Zs. rakpart (Mapillary 2016): magas, vékony fekete lámpaoszlopok mindkét oldalon kb. 28 m-enként, a víz felőli oldalon alacsony fehér korlát
+{const iron=MAT({color:'#16191b',metalness:.5,roughness:.5}),rl=MAT({color:'#e9e9e4',metalness:.3,roughness:.5});let n=0;
+ for(const r of roads){if(r.n!=='Móricz Zsigmond rakpart'||r.br)continue;const c=r.c;let acc=0;
+  for(let i=0;i+3<c.length;i+=2){const x0=c[i],y0=c[i+1],dx=c[i+2]-x0,dy=c[i+3]-y0,l=Math.hypot(dx,dy);if(l<1)continue;const ux=dx/l,uy=dy/l,nx=-uy,ny=ux,o=r.w/2+2.5;
+   let wsd=0;for(const sg of[1,-1])for(const dd of[20,40,60])if(WM[cell(x0+dx/2+nx*sg*dd,y0+dy/2+ny*sg*dd)])wsd=wsd||sg;
+   for(let t=(112-acc%112)%112;t<l;t+=112){for(const sg of[1,-1]){const x=x0+ux*t+nx*sg*o,y=y0+uy*t+ny*sg*o,h=hT(x,y);addM(scene,GCY,iron,x,h+18,y,.45,36,.45);n++}}
+   if(wsd){const ox=nx*wsd*(r.w/2+1.2),oy=ny*wsd*(r.w/2+1.2),xa=x0+ox,ya=y0+oy,xb=xa+dx,yb=ya+dy,ha=hT(xa,ya),hb=hT(xb,yb),mx=(xa+xb)/2,my=(ya+yb)/2,a=Math.atan2(-dy,dx);
+    addM(scene,GB1,rl,mx,(ha+hb)/2+4,my,l,.5,.5,a);addM(scene,GB1,rl,mx,(ha+hb)/2+2.2,my,l,.35,.35,a);for(let t=0;t<l;t+=8){const x=xa+ux*t,y=ya+uy*t;addM(scene,GB1,rl,x,hT(x,y)+2,y,.4,4,.4,a)}}
+   acc+=l}}window.__MRL=n}
 // ---- hidak: ívelt pálya oldalfallal, korláttal, pillérekkel ----
 {const gb=new GB(),gF2=new GB(),posts=[],piers=[],colD=new T.Color('#5b6166'),colW=new T.Color('#ecebe6'),fc=new T.Color('#b8b2a6');let col=colD;
  const colG=new T.Color('#2f6f5f'),colL=new T.Color('#c3c7c9');// Street View: Petőfi fehér, Rába kettős híd zöld korlát, Jedlik ezüstszürke

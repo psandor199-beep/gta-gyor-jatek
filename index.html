@@ -912,7 +912,7 @@ if(window.GFIX&&!window.__noGC){const G=GFIX,b=atob(G.d),q=new Int8Array(b.lengt
  const DW=new Float32Array(GW*GH).fill(1e9),Q=[];for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const i=y*GW+x;if(WM[i]){DW[i]=0;Q.push(i)}}
  for(let h=0;h<Q.length;h++){const i=Q[h],x=i%GW,y=(i/GW)|0;for(const[ox,oy,dd]of[[1,0,8],[-1,0,8],[0,1,8],[0,-1,8],[1,1,11.3],[1,-1,11.3],[-1,1,11.3],[-1,-1,11.3]]){const X=x+ox,Y=y+oy;if(X<X0||X>X1||Y<Y0||Y>Y1)continue;const j=Y*GW+X,v=DW[i]+dd;if(v<DW[j]&&v<200){DW[j]=v;Q.push(j)}}}
  for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const i=y*GW+x;if(WM[i]||BH[i]===BH[i]||surf[i]===1)continue;const px=(x+.5)*CS,py=(y+.5)*CS,d=sd(px,py),dw=DW[i];if(grid[i]){if(grid[i]===1&&d<=WALLW/2+4&&dw<150){const dd=P-TH[i];TH[i]=P;TH0u[i]+=dd}continue}if(pipW(c,px,py))continue;if(d>WALLW/2+90||dw>150)continue;
-  const h=dw<=12?L:Math.min(P,L+(dw-12)*.5),z=h>=P-.01&&d<WALLW/2+34?2:1;const dd=h-TH[i];TH[i]=h;TH0u[i]+=dd;__RP.push([i,z])}}}
+  const h=dw<=12?L:Math.min(P,L+(dw-12)*.5),z=h>=P-.01&&d<WALLW/2+34?2:1;const dd=h-TH[i];TH[i]=h;TH0u[i]+=dd;__RP.push([i,z])}window.__RPsd=sd;window.__RPP=P}}
 // árvízvédelmi fal (Móricz Zs. rakpart): a fal két oldala közt éles lépcső; a késői korrekció rácsa a falon át rámpát húzott (lejtős fű + átszúró parkolósáv = fekete foltok)
 {const T0=TH.slice(),hq=(x,y)=>T0[cell(clamp(x,0,W-1),clamp(y,0,H-1))];
  for(const w of walls){const c=w.c;if(!(c[0]>3090&&c[1]<860))continue;for(let i=0;i+3<c.length;i+=2){const x0=c[i],y0=c[i+1],dx=c[i+2]-x0,dy=c[i+3]-y0,l=Math.hypot(dx,dy);if(l<.1)continue;const nx=-dy/l,ny=dx/l,o=WALLW/2;
@@ -1300,10 +1300,13 @@ function sidewalks(g,gk,r){const c=r.c,hw=r.w/2,SW=7,h0=.7,h1=1.32,T=14+hw;let L
   for(let k=0;k<n;k++){const a=Math.max(0,k-1),b=Math.min(n-1,k+1),dx=c[2*b]-c[2*a],dy=c[2*b+1]-c[2*a+1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,x=c[2*k],y=c[2*k+1];let hi=-1e9,lo=1e9;for(const sg of[1,-1]){const v=[16,24,32,40].map(r=>hT(x+nx*r*sg,y+ny*r*sg)).sort((p,q)=>p-q),m=(v[1]+v[2])/2;hi=Math.max(hi,m);lo=Math.min(lo,m)}if(fw){tv[k]=hi+1.2*M;rw[k]=1}}
   if(fw||rw.some(v=>v)&&mxv-mn>18){const t0=tv.slice();tv=t0.map((_,k)=>{if(!rw[k]&&!fw){let m=-1e9;for(let d=-3;d<=3;d++){const q=k+d;if(q>=0&&q<n&&!rw[q])m=Math.max(m,t0[q])}return m>-1e9?m:t0[k]}const a=[t0[Math.max(0,k-1)],t0[k],t0[Math.min(n-1,k+1)]].sort((p,q)=>p-q);return a[1]})}else if(mxv-mn<=18)tv=tv.map(()=>mxv);else{const t0=tv.slice();tv=t0.map((_,k)=>{let m=-1e9;for(let d=-3;d<=3;d++){const q=k+d;if(q>=0&&q<n)m=Math.max(m,t0[q])}return m})}
   for(let k=0;k<n;k++)tv[k]=Math.max(tv[k],wB(c[2*k],c[2*k+1])+3*M);
-  for(let k=0;k<n;k++){const x=c[2*k],y=c[2*k+1];if(x>2740&&x<2790&&y>985&&y<1035)tv[k]=Math.min(tv[k],hT(2766,1072)+M)}if(cur)TH.set(cur);(window.__WT=window.__WT||[]).push({c:Array.from(c),tv:tv.slice()});// a Dunakapu-fal nyugati csonkja csak mellvéd a tér szintjén
+  for(let k=0;k<n;k++){const x=c[2*k],y=c[2*k+1];if(x>2740&&x<2790&&y>985&&y<1035)tv[k]=Math.min(tv[k],hT(2766,1072)+M)}w.low=new Uint8Array(n);if(c[0]>2200&&c[0]<2300&&c.length>=40)for(let k=0;k<n;k++){const x=c[2*k],y=c[2*k+1];if(y>1520||x>2485)continue;/* Kastély-bástya és a Mosoni-Duna felőli északi fal: ahol a két oldal egy szinten van (Google-talaj), a fal csak ~2,5 m (Mapillary 2016, a Kossuth hídtól DNy-ra nézve) */
+  const a=Math.max(0,k-1),b=Math.min(n-1,k+1),dx=c[2*b]-c[2*a],dy=c[2*b+1]-c[2*a+1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;let hi=-1e9,lo=1e9;for(const sg of[1,-1]){const v=[16,24,32,40].map(r=>{const X=x+nx*r*sg,Y=y+ny*r*sg,q=cell(clamp(X,0,W-1),clamp(Y,0,H-1));return cur&&!WM[q]&&!grid[q]?cur[q]:NaN}).filter(v=>v===v).sort((p,q)=>p-q);if(v.length<2)continue;const m=v[v.length>>1];hi=Math.max(hi,m);lo=Math.min(lo,m)}
+  if(hi-lo<8||(x<1600&&y<1520)){tv[k]=Math.max(hi,lo)+10;w.low[k]=1}}
+ if(cur)TH.set(cur);(window.__WT=window.__WT||[]).push({c:Array.from(c),tv:tv.slice()});// a Dunakapu-fal nyugati csonkja csak mellvéd a tér szintjén
   for(let i=0;i<n-1;i++){const x0=c[2*i],y0=c[2*i+1],x1=c[2*i+2],y1=c[2*i+3],dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy);if(l<.1)continue;
   // a Kastély-bástya és a Dunakapu fala vörös tégla, a Rába-parti (Püspökvár alatti) szakaszok szürke kőfal (fotó: bende)
-  const gb=((y0+y1)/2<860&&(x0+x1)/2>3090)?gbC:(((x0+x1)/2>2100&&(y0+y1)/2<1420)&&x0<=2700)||((y0+y1)/2>2060&&(x0+x1)/2<2100)?gbB:gbK/* a Bécsi kapu felőli bástyavég (Sforza) vörös tégla, fehér kő lábazattal (fotó, 2026-12-18) */;// a Dunakapu fala is világos kő (fotó)
+  const gb=((y0+y1)/2<860&&(x0+x1)/2>3090)?gbC:(w.low&&w.low[i]&&w.low[i+1])?gbK:(((x0+x1)/2>2100&&(y0+y1)/2<1420)&&x0<=2700)||((y0+y1)/2>2060&&(x0+x1)/2<2100)?gbB:gbK/* a Bécsi kapu felőli bástyavég (Sforza) vörös tégla, fehér kő lábazattal (fotó, 2026-12-18) */;// a Dunakapu fala is világos kő (fotó)
   const nx=-dy/l*WALLW/2,ny=dx/l*WALLW/2,P1=[x0+nx,y0+ny],P2=[x1+nx,y1+ny],P3=[x1-nx,y1-ny],P4=[x0-nx,y0-ny],ta=tv[i],tb=tv[i+1],TT=[ta,tb,tb,ta];
   // rézsűs (ferde) falláb, mint a valódi bástyáknál: az alja 2,5 m-rel kijjebb áll, így eltakarja a terep lépcsőit is
   const fl=(y0+y1)/2<860&&(x0+x1)/2>3090,ux=fl?0:nx/(WALLW/2)*10,uy=fl?0:ny/(WALLW/2)*10,PB=[[P1[0]+ux,P1[1]+uy],[P2[0]+ux,P2[1]+uy],[P3[0]-ux,P3[1]-uy],[P4[0]-ux,P4[1]-uy]];
@@ -1759,7 +1762,15 @@ function benGable(ax,t,px,py,off,s,sgn){const g=new T.Group(),cx=ax.mx+ax.ux*t+p
  window.__TL=cnt;window.__TLP=put}
 // Káptalandomb Rába-parti sétány burkolata: kockaköves rézsű, világos sétány a fal tövében, lámpák és padok (fotók)
 if(window.__RP&&__RP.length){const gS=new GB(),gP=new GB(),cs=new T.Color('#c9c4b8'),cp=new T.Color('#e2ded5'),lamps=[],benches=[];
- for(const[i,z]of __RP){if(!z)continue;const x=(i%GW)*CS,y=((i/GW)|0)*CS,g=z===1?gS:gP,o=z===1?.9:.5,H=(a,b)=>hT(a,b)+o;g.quad([x,H(x,y),y],[x,H(x,y+CS),y+CS],[x+CS,H(x+CS,y+CS),y+CS],[x+CS,H(x+CS,y),y],[x/16,y/16],[x/16,(y+CS)/16],[(x+CS)/16,(y+CS)/16],[(x+CS)/16,y/16],z===1?cs:cp)}
+ {// sima határvonalak: sarokmezők + vágás (nincs lépcsős cikcakk)
+  const RM=new Int8Array(GW*GH);let x0=1e9,x1=-1,y0=1e9,y1=-1;for(const[i,z]of __RP){RM[i]=z?z:3;const X=i%GW,Y=(i/GW)|0;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y)}
+  const W=x1-x0+3,FI=new Float32Array(W*(y1-y0+3)),FP=new Float32Array(W*(y1-y0+3)),sd=__RPsd,P=__RPP;
+  for(let Y=y0;Y<=y1+1;Y++)for(let X=x0;X<=x1+1;X++){let a=0,b=0;for(const[ox,oy]of[[0,0],[-1,0],[0,-1],[-1,-1]]){const r=RM[(Y+oy)*GW+X+ox];a+=(r===1||r===2)?1:-1;b+=r===2?1:-1}
+   const k=(Y-y0)*W+X-x0,px=X*CS,py=Y*CS;FI[k]=a;FP[k]=b<=-4?-1:b>=4?1:Math.min(hT(px,py)-(P-.8),WALLW/2+34-sd(px,py))}
+  const clip=(pl,s)=>{const o=[];for(let j=0;j<pl.length;j++){const A=pl[j],B=pl[(j+1)%pl.length],fa=A[2]*s,fb=B[2]*s;if(fa>=0)o.push(A);if((fa>=0)!==(fb>=0)){const t=fa/(fa-fb);o.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,A[2]+(B[2]-A[2])*t,A[3]+(B[3]-A[3])*t])}}return o};
+  for(let Y=y0;Y<=y1;Y++)for(let X=x0;X<=x1;X++){const C=[[0,0],[0,1],[1,1],[1,0]].map(([ox,oy])=>{const k=(Y+oy-y0)*W+X+ox-x0;return[(X+ox)*CS,(Y+oy)*CS,FI[k],FP[k]]});if(C.every(v=>v[2]<0))continue;
+   const pin=clip(C,1).map(v=>[v[0],v[1],v[3],0]);if(pin.length<3)continue;
+   for(const[s,g,o,col]of[[1,gP,.5,cp],[-1,gS,.9,cs]]){const pl=clip(pin,s);if(pl.length<3)continue;const V=pl.map(v=>[v[0],hT(v[0],v[1])+o,v[1]]),U=pl.map(v=>[v[0]/16,v[1]/16]);for(let j=1;j+1<V.length;j++)g.tri(V[0],V[j],V[j+1],U[0],U[j],U[j+1],col)}}}
  // lámpák/padok a sétány külső szélén, kb. 25 m-enként
  const pr=__RP.filter(([i,z])=>z===2).map(([i])=>[(i%GW+.5)*CS,(((i/GW)|0)+.5)*CS]);pr.sort((a,b)=>a[1]-b[1]||a[0]-b[0]);const used=[];
  for(const[x,y]of pr){if(used.some(([u,v])=>Math.hypot(u-x,v-y)<100))continue;let nW=false;for(const[ox,oy]of[[8,0],[-8,0],[0,8],[0,-8]])if(__RP.some(([j,z])=>z===1&&j===cell(x+ox,y+oy)))nW=true;if(!nW)continue;used.push([x,y]);lamps.push([x,y])}

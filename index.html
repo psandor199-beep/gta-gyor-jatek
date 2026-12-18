@@ -1020,7 +1020,7 @@ const DKR=(()=>{const A=[3252,1084],B=[3206,1092],l=Math.hypot(B[0]-A[0],B[1]-A[
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=Math.min(W,i*st),y=Math.min(H,j*st),h=hT(x,y),k=j*nx+i;pos[k*3]=x;pos[k*3+1]=h;pos[k*3+2]=y;uv[k*2]=x/32;uv[k*2+1]=y/32;
   const g=UPM[cell(x,y)]||UPM[cell(x+8,y)]||UPM[cell(x-8,y)]||UPM[cell(x,y+8)]||UPM[cell(x,y-8)]?0:clamp((-h-1)/5,0,1),m=clamp((-h-WATERY*-1+4)/6,0,1);tc.copy(cP).lerp(cG,g).lerp(cM,m);col[k*3]=tc.r;col[k*3+1]=tc.g;col[k*3+2]=tc.b;
   // meredek, nem burkolt terep (rézsű, töltés) és a 12 egységes környezete is füves
-  let sl=0;const cs0=cell(x,y);if(surf[cs0]!==1&&surf[cs0]!==2&&!grid[cs0])for(const[ox,oy]of[[0,0],[12,0],[-12,0],[0,12],[0,-12]]){const gx=Math.abs(hT(x+ox+6,y+oy)-hT(x+ox-6,y+oy)),gy=Math.abs(hT(x+ox,y+oy+6)-hT(x+ox,y+oy-6));sl=Math.max(sl,clamp((Math.max(gx,gy)-1.2)/1.5,0,1))}
+  let sl=0;const cs0=cell(x,y);if(surf[cs0]!==1&&surf[cs0]!==2&&!grid[cs0])for(const[ox,oy]of[[0,0],[12,0],[-12,0],[0,12],[0,-12]]){const gx=Math.abs(hT(x+ox+6,y+oy)-hT(x+ox-6,y+oy)),gy=Math.abs(hT(x+ox,y+oy+6)-hT(x+ox,y+oy-6));sl=Math.max(sl,clamp((Math.max(gx,gy)-2.6)/2,0,1))}
   if(sl>0){tc.copy(cG);col[k*3]=col[k*3]*(1-sl)+tc.r*sl;col[k*3+1]=col[k*3+1]*(1-sl)+tc.g*sl;col[k*3+2]=col[k*3+2]*(1-sl)+tc.b*sl}gmx[k]=Math.max(g,m,sl)}
  // csempés egyszerűsítés: sík 8x8-as csempe = 2 háromszög, egyébként teljes felbontás (mobilon is gyors marad)
  const TS=8;for(let tj=0;tj<ny-1;tj+=TS)for(let ti=0;ti<nx-1;ti+=TS){const j1=Math.min(ny-1,tj+TS),i1=Math.min(nx-1,ti+TS);let lo=1e9,hi=-1e9;
@@ -1113,7 +1113,7 @@ const DKR=(()=>{const A=[3252,1084],B=[3206,1092],l=Math.hypot(B[0]-A[0],B[1]-A[
    for(const g of[-G2,G2])for(const[o0,o1,z0,z1]of[[g-.18,g+.18,2.3,2.3],[g-.18,g-.18,1.5,2.3],[g+.18,g+.18,2.3,1.5]])gRl.quad([ax+nx*o0,ha+z0,ay+ny*o0],[bx+nx*o0,hb+z0,by+ny*o0],[bx+nx*o1,hb+z1,by+ny*o1],[ax+nx*o1,ha+z1,ay+ny*o1],[0,0],[1,0],[1,1],[0,1],stl)}}}
  for(const r of OX.rails){if(r.k!=='p')continue;const c=r.c;let cx=0,cy=0;for(const[x,y]of c){cx+=x;cy+=y}cx/=c.length;cy/=c.length;if(!inMap(cx,cy))continue;const h=RH(cx,cy)+3.6,fl=[];for(const[x,y]of c)fl.push(x,y);
   flat(gP,[fl],h,20,pc,true);for(let i=0;i+1<c.length;i++){const[x0,y0]=c[i],[x1,y1]=c[i+1];gP.quad([x0,h-4,y0],[x1,h-4,y1],[x1,h,y1],[x0,h,y0],[0,0],[1,0],[1,.2],[0,.2],new T.Color('#8d8880'))}}
- gB.mesh(MAT({map:TX.cob,vertexColors:true}),1);gRl.mesh(MAT({vertexColors:true,metalness:.3,roughness:.6}),1);gP.mesh(MAT({map:TX.flat,vertexColors:true,side:T.DoubleSide}),1)}
+ gB.mesh(MAT({map:TX.cob,vertexColors:true}),1);gRl.mesh(MAT({vertexColors:true,metalness:.3,roughness:.6}),1);gP.mesh(MAT({map:TX.pave,vertexColors:true,side:T.DoubleSide}),1)}
 // ---- water ----
 {const gb=new GB();for(const rings of OSM.WATER)flat(gb,rings.map(sc),WATERY,60,undefined,true);const m=gb.mesh(MAT({map:TX.water,color:'#b4d4de',roughness:.15,metalness:.1}),0,1);TX.water.userData.m=m;TX.water.userData.geo=m.geometry.clone()}
 // ---- areas ----

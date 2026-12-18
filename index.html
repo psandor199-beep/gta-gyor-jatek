@@ -1312,7 +1312,7 @@ function sidewalks(g,gk,r){const c=r.c,hw=r.w/2,SW=7,h0=.7,h1=1.32,T=14+hw;let L
   const nx=-dy/l*WALLW/2,ny=dx/l*WALLW/2,P1=[x0+nx,y0+ny],P2=[x1+nx,y1+ny],P3=[x1-nx,y1-ny],P4=[x0-nx,y0-ny],ta=tv[i],tb=tv[i+1],TT=[ta,tb,tb,ta];
   // rézsűs (ferde) falláb, mint a valódi bástyáknál: az alja 2,5 m-rel kijjebb áll, így eltakarja a terep lépcsőit is
   const fl=(y0+y1)/2<860&&(x0+x1)/2>3090,ux=fl?0:nx/(WALLW/2)*10,uy=fl?0:ny/(WALLW/2)*10,PB=[[P1[0]+ux,P1[1]+uy],[P2[0]+ux,P2[1]+uy],[P3[0]-ux,P3[1]-uy],[P4[0]-ux,P4[1]-uy]];
-  const PP=[P1,P2,P3,P4];for(let e=0;e<4;e++){const a=PP[e],b=PP[(e+1)%4],ab=PB[e],bb=PB[(e+1)%4];const L=Math.hypot(b[0]-a[0],b[1]-a[1])/(hh*1.25);gb.quad([ab[0],wB(a[0],a[1])-4,ab[1]],[a[0],TT[e],a[1]],[b[0],TT[(e+1)%4],b[1]],[bb[0],wB(b[0],b[1])-4,bb[1]],[0,0],[0,1],[L,1],[L,0],x0>2700?DKW:col)}
+  const PP=[P1,P2,P3,P4];for(let e=0;e<4;e++){const a=PP[e],b=PP[(e+1)%4],ab=PB[e],bb=PB[(e+1)%4];const SU=hh*1.25,L=Math.hypot(b[0]-a[0],b[1]-a[1])/SU,ya=wB(a[0],a[1])-4,yb=wB(b[0],b[1])-4;/* világ-léptékű UV: a fotó-textúra nem nyúlik meg a magas falakon */gb.quad([ab[0],ya,ab[1]],[a[0],TT[e],a[1]],[b[0],TT[(e+1)%4],b[1]],[bb[0],yb,bb[1]],[0,ya/SU],[0,TT[e]/SU],[L,TT[(e+1)%4]/SU],[L,yb/SU],x0>2700?DKW:col)}
   gb.quad([P1[0],ta,P1[1]],[P4[0],ta,P4[1]],[P3[0],tb,P3[1]],[P2[0],tb,P2[1]],[0,0],[0,1],[1,1],[1,0],col)}}
  gbB.mesh(MAT({map:TX.brick,vertexColors:true,side:T.DoubleSide}),1);gbC.mesh(MAT({map:TX.vas,color:'#d6d2c8',vertexColors:true,side:T.DoubleSide,roughness:.95}),1);/* Móricz Zs. rakpart árvízvédelmi fala: sima beton (Mapillary 2016) */gbK.mesh(MAT({map:TX.stone,vertexColors:true,side:T.DoubleSide}),1)
  // Bécsi kapu tér: kis fehér kerítés (bende fotója), 1,1 m: oszlopok + két korlát
@@ -2024,7 +2024,14 @@ function mergeStatic(){scene.updateMatrixWorld(true);const by=new Map(),rm=[];sc
   const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(P,3));G.setAttribute('normal',new T.BufferAttribute(N,3));G.setAttribute('uv',new T.BufferAttribute(U,2));G.computeBoundingSphere();const mm=new T.Mesh(G,m);mm.castShadow=sh;mm.receiveShadow=true;scene.add(mm)}
  for(const o of rm)o.parent.remove(o)}
 // ---- valódi fotótextúrák (Poly Haven, CC0): a kódból festett minták helyére töltődnek be; ha nem érhetők el, marad a festett ----
-{const PHT={asph:3,cob:2,roof:3,brick:4,grass:3};for(const[k,r]of Object.entries(PHT)){const t=TX[k];if(!t)continue;const im=new Image();im.onload=()=>{t.image=im;t.repeat.set(r,r);t.needsUpdate=true;(window.__PHT=window.__PHT||[]).push(k+':'+im.naturalWidth)};im.src='tex/'+k+'.jpg'}}
+{const PHT={asph:3,cob:2,roof:3,brick:4,grass:3,stone:4};
+ // Poly Haven (CC0) PBR: domborzat (normal, OpenGL) + érdesség; minden anyag, amelyik az adott színtérképet használja, megkapja
+ const ldT=(src,rep,cb)=>{const im=new Image();im.onload=()=>{const t=new T.Texture(im);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=lowQ?2:8;t.needsUpdate=true;cb(t)};im.src=src};
+ const applyPBR=(maps,n,r,ns)=>{scene.traverse(o=>{if(!o.isMesh)return;for(const m of(Array.isArray(o.material)?o.material:[o.material])){if(!m||!maps.includes(m.map)||!m.isMeshStandardMaterial)continue;if(n){m.normalMap=n;m.normalScale.set(ns,ns)}if(r){m.roughnessMap=r;m.roughness=1}m.needsUpdate=true}})};
+ for(const[k,r]of Object.entries(PHT)){const t=TX[k];if(!t)continue;const im=new Image();im.onload=()=>{t.image=im;t.repeat.set(r,r);t.needsUpdate=true;(window.__PHT=window.__PHT||[]).push(k+':'+im.naturalWidth);
+  if(k==='grass')return;let N=null,R=null,c=0;const done=()=>{if(++c===2)applyPBR([t],N,R,k==='asph'?.6:1)};ldT('tex/'+k+'_n.jpg',r,x=>{N=x;done()});ldT('tex/'+k+'_r.jpg',r,x=>{R=x;done()})};im.src='tex/'+k+'.jpg'}
+ // vakolat-domborzat a homlokzatokra (a színt továbbra is a homlokzat-textúra adja)
+ let PN=null,PR=null,pc=0;const pd=()=>{if(++pc===2){applyPBR([TX.fac,TX.shop,TX.chw,TX.flat],PN,null,.55);window.__PHT=(window.__PHT||[]).concat('plas')}};ldT('tex/plas_n.jpg',1,x=>{PN=x;pd()});ldT('tex/plas_r.jpg',1,x=>{PR=x;pd()})}
 mergeStatic();ADDST=false;
 // ---- teljesítmény: a nagy, egész városra kiterjedő összevont hálókat 256 m-es csempékre bontjuk, így a kamera és az árnyék csak a látható darabokat rajzolja ----
 function tileScene(TS){let n0=0,n1=0;const add=[],rm=[];

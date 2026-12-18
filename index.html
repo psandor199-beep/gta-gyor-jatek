@@ -1120,6 +1120,18 @@ const DKR=(()=>{const A=[3252,1084],B=[3206,1092],l=Math.hypot(B[0]-A[0],B[1]-A[
    for(const g of[-G2,G2])for(const[o0,o1,z0,z1]of[[g-.18,g+.18,2.3,2.3],[g-.18,g-.18,1.5,2.3],[g+.18,g+.18,2.3,1.5]])gRl.quad([ax+nx*o0,ha+z0,ay+ny*o0],[bx+nx*o0,hb+z0,by+ny*o0],[bx+nx*o1,hb+z1,by+ny*o1],[ax+nx*o1,ha+z1,ay+ny*o1],[0,0],[1,0],[1,1],[0,1],stl)}}}
  for(const r of OX.rails){if(r.k!=='p')continue;const c=r.c;let cx=0,cy=0;for(const[x,y]of c){cx+=x;cy+=y}cx/=c.length;cy/=c.length;if(!inMap(cx,cy))continue;const h=RH(cx,cy)+3.6,fl=[];for(const[x,y]of c)fl.push(x,y);
   flat(gP,[fl],h,20,pc,true);for(let i=0;i+1<c.length;i++){const[x0,y0]=c[i],[x1,y1]=c[i+1];gP.quad([x0,h-4,y0],[x1,h-4,y1],[x1,h,y1],[x0,h,y0],[0,0],[1,0],[1,.2],[0,.2],new T.Color('#8d8880'))}}
+ // felsővezeték (OSM: a fő- és mellékvágányok electrified=contact_line): 5,5 m-en menetvezeték + 6,8 m-en tartósodrony, kb. 55 m-enként oszlop konzollal a szabad oldalon (vágánymezőben, ahol nincs hely, kimarad)
+ {const gC=new GB(),cc=new T.Color('#3a3d40'),occ=new Set(),K=(x,y)=>Math.floor(x/6)+','+Math.floor(y/6);let nm=0;
+  for(const r of OX.rails){if(r.k==='p')continue;const c=r.c;for(let i=0;i+1<c.length;i++){const[x0,y0]=c[i],[x1,y1]=c[i+1],l=Math.hypot(x1-x0,y1-y0);for(let t=0;t<=l;t+=3)occ.add(K(x0+(x1-x0)*t/(l||1),y0+(y1-y0)*t/(l||1)))}}
+  const free=(x,y)=>{for(const[ox,oy]of[[0,0],[5,0],[-5,0],[0,5],[0,-5]])if(occ.has(K(x+ox,y+oy)))return false;return true};
+  const bx=(x,y,z,ux,uy,a,b,h)=>{const vx=-uy,vy=ux,P=(s,t)=>[x+ux*s*a/2+vx*t*b/2,y+uy*s*a/2+vy*t*b/2],q=[P(-1,-1),P(1,-1),P(1,1),P(-1,1)];for(let i=0;i<4;i++){const p=q[i],o=q[(i+1)%4];gC.quad([p[0],z,p[1]],[o[0],z,o[1]],[o[0],z+h,o[1]],[p[0],z+h,p[1]],[0,0],[1,0],[1,1],[0,1],cc)}gC.quad([q[0][0],z+h,q[0][1]],[q[3][0],z+h,q[3][1]],[q[2][0],z+h,q[2][1]],[q[1][0],z+h,q[1][1]],[0,0],[1,0],[1,1],[0,1],cc)};
+  const wire=(ax,ay,za,bx2,by2,zb,w)=>{const l=Math.hypot(bx2-ax,by2-ay)||1,nx=-(by2-ay)/l*w,ny=(bx2-ax)/l*w;gC.quad([ax-nx,za,ay-ny],[bx2-nx,zb,by2-ny],[bx2+nx,zb,by2+ny],[ax+nx,za,ay+ny],[0,0],[1,0],[1,1],[0,1],cc);gC.quad([ax,za-w,ay],[bx2,zb-w,by2],[bx2,zb+w,by2],[ax,za+w,ay],[0,0],[1,0],[1,1],[0,1],cc)};
+  for(const r of OX.rails){if(r.k==='p'||r.k==='y')continue;const c=r.c;let acc=110;
+   for(let i=0;i+1<c.length;i++){const[x0,y0]=c[i],[x1,y1]=c[i+1],dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy);if(l<.5||!inMap((x0+x1)/2,(y0+y1)/2))continue;const ux=dx/l,uy=dy/l,nx=-uy,ny=ux,n=Math.max(1,Math.ceil(l/16));
+    for(let k=0;k<n;k++){const ax=x0+dx*k/n,ay=y0+dy*k/n,bx2=x0+dx*(k+1)/n,by2=y0+dy*(k+1)/n,ha=RH(ax,ay)+.4,hb=RH(bx2,by2)+.4;wire(ax,ay,ha+22,bx2,by2,hb+22,.07);wire(ax,ay,ha+27.5,bx2,by2,hb+27.5,.06)}
+    for(let t=0;t<l;t+=4){acc+=4;if(acc<220)continue;const x=x0+ux*t,y=y0+uy*t;let sd=0;if(free(x+nx*13,y+ny*13))sd=1;else if(free(x-nx*13,y-ny*13))sd=-1;if(!sd){acc=180;continue}acc=0;
+     const h=RH(x,y)+.4,mx=x+nx*sd*13,my=y+ny*sd*13;bx(mx,my,h-1,ux,uy,1.3,1.3,33);bx(mx+nx*sd*-6.5,my+ny*sd*-6.5,h+27,nx,ny,13,.5,.5);bx(mx+nx*sd*-6.5,my+ny*sd*-6.5,h+21.6,nx,ny,13,.35,.35);bx(x,y,h+22,0,1,.3,.3,5.6);nm++}}}
+  if(gC.p.length)gC.mesh(MAT({vertexColors:true,metalness:.6,roughness:.45}),1);window.__CAT=nm}
  gB.mesh(MAT({map:TX.cob,vertexColors:true}),1);gRl.mesh(MAT({vertexColors:true,metalness:.3,roughness:.6}),1);gP.mesh(MAT({map:TX.pave,vertexColors:true,side:T.DoubleSide}),1)}
 // ---- water ----
 {const gb=new GB();for(const rings of OSM.WATER)flat(gb,rings.map(sc),WATERY,60,undefined,true);const m=gb.mesh(MAT({map:TX.water,color:'#b4d4de',roughness:.15,metalness:.1}),0,1);TX.water.userData.m=m;TX.water.userData.geo=m.geometry.clone()}

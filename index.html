@@ -673,11 +673,11 @@ function flat(gb,rings,h,us,col,abs){const outer=ringPts(rings[0]);if(outer.leng
   if((b.y-a.y)*(c.x-a.x)-(b.x-a.x)*(c.y-a.y)<0){const t2=b;b=c;c=t2}
   if(abs)gb.tri([a.x,h,a.y],[b.x,h,b.y],[c.x,h,c.y],[a.x/us,a.y/us],[b.x/us,b.y/us],[c.x/us,c.y/us],col);else dTri(gb,a,b,c,h,us,col,0)}}
 // vonal szalag (utak) kerek csatlakozással
-function ribbon(gb,c,w,h,us,caps=true){const hw=w/2;
+var RIBEDGE=false;function ribbon(gb,c,w,h,us,caps=true){const hw=w/2;
  for(let i=0;i+3<c.length;i+=2){const x0=c[i],y0=c[i+1],x1=c[i+2],y1=c[i+3],dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy);if(l<.01)continue;const nx=-dy/l*hw,ny=dx/l*hw;
   let n=1;if(l>8){const hs=[];for(let k=0;k<=8;k++)hs.push(HS(x0+dx*k/8,y0+dy*k/8));if(Math.max(...hs)-Math.min(...hs)>.2)n=Math.ceil(l/8)}
   for(let k=0;k<n;k++){const ax=x0+dx*k/n,ay=y0+dy*k/n,bx=x0+dx*(k+1)/n,by=y0+dy*(k+1)/n,ha=HS(ax,ay)+h,hb=HS(bx,by)+h;
-   const A=[ax+nx,ha,ay+ny],B=[bx+nx,hb,by+ny],C=[bx-nx,hb,by-ny],D=[ax-nx,ha,ay-ny];
+   const A=[ax+nx,ha,ay+ny],B=[bx+nx,hb,by+ny],C=[bx-nx,hb,by-ny],D=[ax-nx,ha,ay-ny];if(RIBEDGE)for(const v of[A,B,C,D])v[1]=Math.max(v[1]-1.5,HS(v[0],v[2])+h);// gyalogút rézsűn: a szélek is a terepre simulnak
    gb.quad(A,B,C,D,[A[0]/us,A[2]/us],[B[0]/us,B[2]/us],[C[0]/us,C[2]/us],[D[0]/us,D[2]/us])}}
  if(caps)for(let i=0;i<c.length;i+=2){const x=c[i],y=c[i+1],N=10,hh=HS(x,y)+h-.02;for(let k=0;k<N;k++){const a0=k/N*6.2832,a1=(k+1)/N*6.2832;
   const qx2=x+Math.cos(a1)*hw,qy2=y+Math.sin(a1)*hw,qx3=x+Math.cos(a0)*hw,qy3=y+Math.sin(a0)*hw,P1=[x,hh,y],P2=[qx2,HS(qx2,qy2)+h-.02,qy2],P3=[qx3,HS(qx3,qy3)+h-.02,qy3];gb.tri(P1,P2,P3,[x/us,y/us],[P2[0]/us,P2[2]/us],[P3[0]/us,P3[2]/us])}}}
@@ -1016,16 +1016,24 @@ const DKR=(()=>{const A=[3252,1084],B=[3206,1092],l=Math.hypot(B[0]-A[0],B[1]-A[
   for(const q of[i-1,i+1,i-GW,i+GW,i-GW-1,i-GW+1,i+GW-1,i+GW+1])if(ok(q))v.push(T0[q]);if(v.length<5)continue;v.sort((a,b)=>a-b);const m=v.length%2?v[v.length>>1]:(v[v.length/2-1]+v[v.length/2])/2;if(Math.abs(T0[i]-m)>3){const d=m-TH[i];TH[i]=m;TH0u[i]+=d;nf++}}}window.__SPK=nf}
 // ---- terep háló ----
 {const st=lowQ?16:8,nx=Math.ceil(W/st)+1,ny=Math.ceil(H/st)+1,pos=new Float32Array(nx*ny*3),uv=new Float32Array(nx*ny*2),col=new Float32Array(nx*ny*3),idx=[];
- const cP=new T.Color('#d8d2c6'),cG=new T.Color('#8fa866'),cM=new T.Color('#7d6f58'),tc=new T.Color();
+ const cP=new T.Color('#d8d2c6'),cG=new T.Color('#e4ecd6'),cM=new T.Color('#b8a98e'),tc=new T.Color(),gmx=new Float32Array(nx*ny);
  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=Math.min(W,i*st),y=Math.min(H,j*st),h=hT(x,y),k=j*nx+i;pos[k*3]=x;pos[k*3+1]=h;pos[k*3+2]=y;uv[k*2]=x/32;uv[k*2+1]=y/32;
-  const g=UPM[cell(x,y)]||UPM[cell(x+8,y)]||UPM[cell(x-8,y)]||UPM[cell(x,y+8)]||UPM[cell(x,y-8)]?0:clamp((-h-1)/5,0,1),m=clamp((-h-WATERY*-1+4)/6,0,1);tc.copy(cP).lerp(cG,g).lerp(cM,m);col[k*3]=tc.r;col[k*3+1]=tc.g;col[k*3+2]=tc.b}
+  const g=UPM[cell(x,y)]||UPM[cell(x+8,y)]||UPM[cell(x-8,y)]||UPM[cell(x,y+8)]||UPM[cell(x,y-8)]?0:clamp((-h-1)/5,0,1),m=clamp((-h-WATERY*-1+4)/6,0,1);tc.copy(cP).lerp(cG,g).lerp(cM,m);col[k*3]=tc.r;col[k*3+1]=tc.g;col[k*3+2]=tc.b;
+  // meredek, nem burkolt terep (rézsű, töltés) és a 12 egységes környezete is füves
+  let sl=0;const cs0=cell(x,y);if(surf[cs0]!==1&&surf[cs0]!==2&&!grid[cs0])for(const[ox,oy]of[[0,0],[12,0],[-12,0],[0,12],[0,-12]]){const gx=Math.abs(hT(x+ox+6,y+oy)-hT(x+ox-6,y+oy)),gy=Math.abs(hT(x+ox,y+oy+6)-hT(x+ox,y+oy-6));sl=Math.max(sl,clamp((Math.max(gx,gy)-1.2)/1.5,0,1))}
+  if(sl>0){tc.copy(cG);col[k*3]=col[k*3]*(1-sl)+tc.r*sl;col[k*3+1]=col[k*3+1]*(1-sl)+tc.g*sl;col[k*3+2]=col[k*3+2]*(1-sl)+tc.b*sl}gmx[k]=Math.max(g,m,sl)}
  // csempés egyszerűsítés: sík 8x8-as csempe = 2 háromszög, egyébként teljes felbontás (mobilon is gyors marad)
  const TS=8;for(let tj=0;tj<ny-1;tj+=TS)for(let ti=0;ti<nx-1;ti+=TS){const j1=Math.min(ny-1,tj+TS),i1=Math.min(nx-1,ti+TS);let lo=1e9,hi=-1e9;
   for(let j=tj;j<=j1;j++)for(let i=ti;i<=i1;i++){const h=pos[(j*nx+i)*3+1];if(h<lo)lo=h;if(h>hi)hi=h}
   if(hi-lo<.4){const a=tj*nx+ti,b=tj*nx+i1,c=j1*nx+ti,d=j1*nx+i1;idx.push(a,c,b,b,c,d);continue}
   for(let j=tj;j<j1;j++)for(let i=ti;i<i1;i++){const a=j*nx+i,b=a+1,c=a+nx,d=c+1;idx.push(a,c,b,b,c,d)}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('uv',new T.BufferAttribute(uv,2));g.setAttribute('color',new T.BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
- const m=new T.Mesh(g,MAT({map:TX.pave,vertexColors:true}));m.receiveShadow=true;scene.add(m);
+ g.setAttribute('gmix',new T.BufferAttribute(gmx,1));
+ // a füves/földes rézsűkön (gmix) a fű-textúra, máshol a burkolat: a kettő keverése a shaderben (eddig a rézsűn is burkolatminta látszott)
+ const tm=MAT({map:TX.pave,vertexColors:true});tm.onBeforeCompile=sh=>{sh.uniforms.grassMap={value:TX.grass};
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float gmix;varying float vGm;').replace('#include <uv_vertex>','#include <uv_vertex>\nvGm=gmix;');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D grassMap;varying float vGm;').replace('#include <map_fragment>','vec4 sampledDiffuseColor=mix(texture2D(map,vMapUv),texture2D(grassMap,vMapUv*.7),smoothstep(.05,.6,vGm));diffuseColor*=sampledDiffuseColor;')};
+ const m=new T.Mesh(g,tm);m.receiveShadow=true;scene.add(m);
  const om=MAT({map:TX.pave,color:'#d8d2c6'});for(const[x0,y0,x1,y1]of[[-3000,-3000,W+3000,0],[-3000,H,W+3000,H+3000],[-3000,0,0,H],[W,0,W+3000,H]]){const pg=new T.PlaneGeometry(x1-x0,y1-y0);pg.rotateX(-Math.PI/2);
   const u=pg.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*(x1-x0)/32,u.getY(i)*(y1-y0)/32);const o=new T.Mesh(pg,om);o.position.set((x0+x1)/2,0,(y0+y1)/2);o.receiveShadow=true;scene.add(o)}}
 // ---- támfalak + mellvéd + padok/lámpák a terasz szélén ----
@@ -1304,7 +1312,7 @@ function sidewalks(g,gk,r){const c=r.c,hw=r.w/2,SW=7,h0=.7,h1=1.32,T=14+hw;let L
   if(r.n==='Bástya utca'&&r.c[0]>3300&&r.c.length===6){ribbon(gC,[3322,1058,3258,1091],r.w+3.2,.55,16);ribbon(gR,[3322,1058,3258,1091],r.w,.7,60);continue}// a vége a garázslehajtó
   HS=r.br?hAt:hT;if(r.tun&&r.c[0]>3000&&r.c[0]<3300&&r.c[1]>1060&&r.c[1]<1180){DKRAMP(gC,gR);continue}if(r.car||r.t==='service'){ribbon(gC,r.c,r.w+3.2,.55,16);ribbon(gR,r.c,r.w,.7,60)}
   else if(DKCin(r))continue;else if(r.tun&&r.c[0]>3000&&r.c[0]<3300&&r.c[1]>1060&&r.c[1]<1180)continue;else if(r.t==='steps')stairsOr(gS,gF,r);else{let ov=0;for(let i=0;i+3<r.c.length&&!ov;i+=2){const l=Math.hypot(r.c[i+2]-r.c[i],r.c[i+3]-r.c[i+1]);for(let t=0;t<=l;t+=4){const k=cell(r.c[i]+(r.c[i+2]-r.c[i])*t/(l||1),r.c[i+1]+(r.c[i+3]-r.c[i+1])*t/(l||1));if(UPM[k]&&TH0u[k]-TH[k]>8){ov=1;break}}}
-   if(!r.tun&&ov){HS=(x,y)=>{const k=cell(x,y);return UPM[k]&&TH0u[k]-TH[k]>8?TH0u[k]:hT(x,y)};ribbon(gF,r.c,r.w+1,.6,40);HS=hT}/* gyalogos híd a rámpa fölött */else ribbon(gF,r.c,r.w,.6,40)}}HS=hT;
+   if(!r.tun&&ov){HS=(x,y)=>{const k=cell(x,y);return UPM[k]&&TH0u[k]-TH[k]>8?TH0u[k]:hT(x,y)};ribbon(gF,r.c,r.w+1,.6,40);HS=hT}/* gyalogos híd a rámpa fölött */else{RIBEDGE=!r.br;ribbon(gF,r.c,r.w,.6,40);RIBEDGE=false}}}HS=hT;
  var SGN=[];// ---- útburkolati jelek az OSM-ből (2026-12-18): sávelválasztók (lanes), valódi zebrák (highway=crossing, felfestett), stop/elsőbbségadás vonalak ----
  const nearRoad=(x,y,R)=>{let best=null,bd=R;for(const r of roads){if(!r.car)continue;if(x<r.bb[0]-R||x>r.bb[2]+R||y<r.bb[1]-R||y>r.bb[3]+R)continue;const c=r.c;for(let i=0;i+3<c.length;i+=2){const ax=c[i],ay=c[i+1],dx=c[i+2]-ax,dy=c[i+3]-ay,l2=dx*dx+dy*dy||1,t=clamp(((x-ax)*dx+(y-ay)*dy)/l2,0,1),d=Math.hypot(ax+dx*t-x,ay+dy*t-y);if(d<bd){bd=d;best=r}}}return best};
  const okH=(x,y)=>Math.abs(hAt(x,y)-hT(x,y))<=1;
@@ -1397,7 +1405,7 @@ for(const r of OX.roofs){if(r.x<0||r.y<0||r.x>W||r.y>H)continue;const b=blds.fin
  {const pip2=(P,x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};const pos=[];
   for(const P of GP){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of P){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}const nT=Math.min(700,((x1-x0)*(y1-y0))/9600|0);
    for(let i=0,t=0;i<nT&&t<nT*4;t++){const x=x0+hs(t,x0,5)*(x1-x0),y=y0+hs(y0,t,6)*(y1-y0);if(pip2(P,x,y)){pos.push([x,y,10+hs(x,y,7)*10]);i++}}if(pos.length>6000)break}
-  const cr=new T.IcosahedronGeometry(1,1),tk=new T.CylinderGeometry(.12,.16,1,6);const mc=new T.InstancedMesh(cr,MAT({color:'#5d7d3e',roughness:.9,flatShading:true}),pos.length),mt=new T.InstancedMesh(tk,MAT({color:'#5a4a3c'}),pos.length);
+  const cr=new T.IcosahedronGeometry(1,0),tk=new T.CylinderGeometry(.12,.16,1,4);const mc=new T.InstancedMesh(cr,MAT({color:'#5d7d3e',roughness:.9,flatShading:true}),pos.length),mt=new T.InstancedMesh(tk,MAT({color:'#5a4a3c'}),pos.length);
   const M4=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),S3=new T.Vector3(),cl=new T.Color();
   pos.forEach(([x,y,r],i)=>{M4.compose(V.set(x,r*1.55,y),Q,S3.set(r,r*.9,r));mc.setMatrixAt(i,M4);cl.setHSL(.24+hs(x,y,8)*.06,.35,.3+hs(y,x,9)*.1);mc.setColorAt(i,cl);M4.compose(V.set(x,r*.5,y),Q,S3.set(r,r,r));mt.setMatrixAt(i,M4)});
   mc.castShadow=mt.castShadow=false;mc.receiveShadow=true;scene.add(mc,mt);window.__OUTT=pos.length}
@@ -2172,7 +2180,7 @@ const CARG={};function carMesh(c){const g=new T.Group(),L=c.L,Wd=c.Wd,van=c.kind
   const top=van?by+bh/2+3.6:by+bh/2+2.1;g.userData.lb=[bx(g,redL,.8,.5,Wd*.38,-L*.04,top+.25,-Wd*.2,false),bx(g,blueL,.8,.5,Wd*.38,-L*.04,top+.25,Wd*.2,false)]}
  g.userData.gl=g.children.filter(o=>o.material===glass);g.userData.bm=g.children.filter(o=>o.material===body);scene.add(g);return g}
 // ---- parkoló autók (2026-12-18): OSM parkolósávok (parking:lane / parking:<oldal>) és parkolók sorokban; amíg nem mozdulnak, egyben (instancolva) rajzolódnak ----
-const PKI=(()=>{const N=1200,box=new T.BoxGeometry(1,1,1),cyl=new T.CylinderGeometry(1,1,1,12).rotateX(Math.PI/2);
+const PKI=(()=>{const N=1200,box=new T.BoxGeometry(1,1,1),cyl=new T.CylinderGeometry(1,1,1,8).rotateX(Math.PI/2);
  // a mozgó autókéval azonos oldalprofil (lejtős motorháztető, ferde szélvédők), 18x7,6-os alapméretre, példányonként skálázva
  const L0=18,W0=7.6,PG=(()=>{const wr=1.35,bh=2.6,by=wr+bh/2-.2,y0=wr*.55,y1=by+bh/2,ch=2.1,L=L0,Wd=W0;
   const pr=(pts,w,bv)=>{const s2=new T.Shape();s2.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))s2.lineTo(p[0],p[1]);const ge=new T.ExtrudeGeometry(s2,{depth:w-2*bv,bevelEnabled:bv>0,bevelThickness:bv,bevelSize:bv,bevelSegments:2,curveSegments:1});ge.translate(0,0,-(w-2*bv)/2);return ge};

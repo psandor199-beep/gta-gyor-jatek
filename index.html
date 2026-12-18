@@ -2159,11 +2159,23 @@ function mergeStatic(){scene.updateMatrixWorld(true);const by=new Map(),rm=[];sc
 {const PHT={asph:3,cob:2,roof:3,brick:4,grass:3,stone:4};
  // Poly Haven (CC0) PBR: domborzat (normal, OpenGL) + érdesség; minden anyag, amelyik az adott színtérképet használja, megkapja
  const ldT=(src,rep,cb)=>{const im=new Image();im.onload=()=>{const t=new T.Texture(im);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=lowQ?2:8;t.needsUpdate=true;cb(t)};im.src=src};
+
+ // homlokzat-domborzat (2026-12-18): az ablaktengely-textúra geometriájából magasságtérkép (bemélyedő ablak, kiálló keret, könyöklő, övpárkány) + a vakolat-normál; az üveg simább (tükröz)
+ function facPBR(PN){const S=256,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.drawImage(PN.image,0,0,S,S);const pn=g.getImageData(0,0,S,S),H=new Float32Array(S*S);
+  const x0=S*.3,w=S*.4,y0=S*.2,h=S*.52,R=(a,b,cc,d,v)=>{for(let y=Math.max(0,b|0);y<Math.min(S,(b+d)|0);y++)for(let x=Math.max(0,a|0);x<Math.min(S,(a+cc)|0);x++)H[y*S+x]=v};
+  R(0,0,S,S,.5);R(0,S-16,S,16,.75);R(0,S-14,S,14,.65);R(x0-10,y0-10,w+20,h+22,.62);R(x0-4,y0-4,w+8,h+8,.56);R(x0,y0,w,h,.05);R(x0+w/2-3,y0,6,h,.2);R(x0,y0+h*.32,w,5,.2);R(x0-14,y0+h+6,w+28,8,.85);
+  const rg=document.createElement('canvas');rg.width=rg.height=S;const rx=rg.getContext('2d'),rd=rx.createImageData(S,S),out=g.createImageData(S,S),k=6;
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x,hx=H[y*S+((x+1)%S)]-H[y*S+((x+S-1)%S)],hy=H[((y+1)%S)*S+x]-H[((y+S-1)%S)*S+x];
+   let nx=(pn.data[i*4]/127.5-1)*.55-hx*k,ny=(pn.data[i*4+1]/127.5-1)*.55+hy*k,nz=1;const l=Math.hypot(nx,ny,nz);
+   out.data[i*4]=(nx/l*.5+.5)*255;out.data[i*4+1]=(ny/l*.5+.5)*255;out.data[i*4+2]=(nz/l*.5+.5)*255;out.data[i*4+3]=255;
+   const gl=H[i]<.1;rd.data[i*4]=rd.data[i*4+1]=rd.data[i*4+2]=gl?28:H[i]<.25?140:235;rd.data[i*4+3]=255}
+  g.putImageData(out,0,0);rx.putImageData(rd,0,0);const mk=cv=>{const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=lowQ?2:8;return t};
+  const N=mk(c),Rm=mk(rg);scene.traverse(o=>{if(!o.isMesh)return;for(const m of(Array.isArray(o.material)?o.material:[o.material])){if(!m||m.map!==TX.fac||!m.isMeshStandardMaterial)continue;m.normalMap=N;m.normalScale.set(1,1);m.roughnessMap=Rm;m.roughness=1;m.needsUpdate=true}});window.__FACN=1}
  const applyPBR=(maps,n,r,ns)=>{scene.traverse(o=>{if(!o.isMesh)return;for(const m of(Array.isArray(o.material)?o.material:[o.material])){if(!m||!maps.includes(m.map)||!m.isMeshStandardMaterial)continue;if(n){m.normalMap=n;m.normalScale.set(ns,ns)}if(r){m.roughnessMap=r;m.roughness=1}m.needsUpdate=true}})};
  for(const[k,r]of Object.entries(PHT)){const t=TX[k];if(!t)continue;const im=new Image();im.onload=()=>{t.image=im;t.repeat.set(r,r);t.needsUpdate=true;(window.__PHT=window.__PHT||[]).push(k+':'+im.naturalWidth);
   if(k==='grass')return;let N=null,R=null,c=0;const done=()=>{if(++c===2)applyPBR([t],N,R,k==='asph'?.6:1)};ldT('tex/'+k+'_n.jpg',r,x=>{N=x;done()});ldT('tex/'+k+'_r.jpg',r,x=>{R=x;done()})};im.src='tex/'+k+'.jpg'}
  // vakolat-domborzat a homlokzatokra (a színt továbbra is a homlokzat-textúra adja)
- let PN=null,PR=null,pc=0;const pd=()=>{if(++pc===2){applyPBR([TX.fac,TX.shop,TX.chw,TX.flat],PN,null,.55);window.__PHT=(window.__PHT||[]).concat('plas')}};ldT('tex/plas_n.jpg',1,x=>{PN=x;pd()});ldT('tex/plas_r.jpg',1,x=>{PR=x;pd()})}
+ let PN=null,PR=null,pc=0;const pd=()=>{if(++pc===2){applyPBR([TX.shop,TX.chw,TX.flat],PN,null,.55);facPBR(PN);window.__PHT=(window.__PHT||[]).concat('plas')}};ldT('tex/plas_n.jpg',1,x=>{PN=x;pd()});ldT('tex/plas_r.jpg',1,x=>{PR=x;pd()})}
 mergeStatic();ADDST=false;
 // ---- teljesítmény: a nagy, egész városra kiterjedő összevont hálókat 256 m-es csempékre bontjuk, így a kamera és az árnyék csak a látható darabokat rajzolja ----
 function tileScene(TS){let n0=0,n1=0;const add=[],rm=[];

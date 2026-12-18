@@ -916,10 +916,10 @@ if(window.GFIX&&!window.__noGC){const G=GFIX,b=atob(G.d),q=new Int8Array(b.lengt
 // árvízvédelmi fal (Móricz Zs. rakpart): a fal két oldala közt éles lépcső; a késői korrekció rácsa a falon át rámpát húzott (lejtős fű + átszúró parkolósáv = fekete foltok)
 {const T0=TH.slice(),hq=(x,y)=>T0[cell(clamp(x,0,W-1),clamp(y,0,H-1))];
  for(const w of walls){const c=w.c;if(!(c[0]>3090&&c[1]<860))continue;for(let i=0;i+3<c.length;i+=2){const x0=c[i],y0=c[i+1],dx=c[i+2]-x0,dy=c[i+3]-y0,l=Math.hypot(dx,dy);if(l<.1)continue;const nx=-dy/l,ny=dx/l,o=WALLW/2;
-  for(let t=0;t<=l;t+=3){const px=x0+dx*t/l,py=y0+dy*t/l,A=[],B=[];for(const d of[o+40,o+48,o+56]){A.push(hq(px+nx*d,py+ny*d));B.push(hq(px-nx*d,py-ny*d))}
-   const ma=A.sort((p,q)=>p-q)[1],mb=B.sort((p,q)=>p-q)[1],sd=ma<mb?1:-1,lo=Math.min(ma,mb),hi=Math.max(ma,mb);if(hi-lo<4)continue;
+  for(let t=0;t<=l;t+=3){const px=x0+dx*t/l,py=y0+dy*t/l,A=[],B=[];for(const d of[o+40,o+48,o+56]){A.push(hq(px+nx*d,py+ny*d));B.push(hq(px-nx*d,py-ny*d))}const A2=[o+72,o+88,o+104].map(d=>hq(px+nx*d,py+ny*d)).sort((p,q)=>p-q)[1],B2=[o+72,o+88,o+104].map(d=>hq(px-nx*d,py-ny*d)).sort((p,q)=>p-q)[1];
+   const ma=A.sort((p,q)=>p-q)[1],mb=B.sort((p,q)=>p-q)[1],sd=ma<mb?1:-1,lo=Math.min(ma,mb),hi=Math.min(Math.max(ma,mb),ma<mb?B2:A2);/* a fal melletti púp helyett a beljebb mért utcaszint */if(hi-lo<4)continue;
    for(let d=o-3;d<=o+40;d+=3){const q=cell(clamp(px+nx*sd*d,0,W-1),clamp(py+ny*sd*d,0,H-1));if(WM[q]||BH[q]===BH[q])continue;const v=lo+(d>o+30?(T0[q]-lo)*0:0);if(TH[q]>v){const dd=v-TH[q];TH[q]+=dd;TH0u[q]+=dd}}
-   for(let d=o-3;d<=o+32;d+=3){const q=cell(clamp(px-nx*sd*d,0,W-1),clamp(py-ny*sd*d,0,H-1));if(WM[q]||BH[q]===BH[q]||grid[q]===2)continue;if(TH[q]<hi){const dd=hi-TH[q];TH[q]+=dd;TH0u[q]+=dd}}}}}}
+   for(let d=o-3;d<=o+56;d+=3){const q=cell(clamp(px-nx*sd*d,0,W-1),clamp(py-ny*sd*d,0,H-1));if(WM[q]||BH[q]===BH[q]||grid[q]===2)continue;if(Math.abs(TH[q]-hi)>.5){const dd=hi-TH[q];TH[q]+=dd;TH0u[q]+=dd}}}}}}
 // Móricz Zs. rakpart: a fal menti sávban a magányos rács-cellák (OSM árvízvédelmi falcsonkok) terepe a szomszédok mediánjára, különben tüskék/gödrök maradtak
 for(let it=0;it<2;it++)for(let y=Math.floor(300/CS);y<=Math.floor(900/CS);y++)for(let x=Math.floor(3050/CS);x<=Math.floor(3950/CS);x++){const i=y*GW+x;if(WM[i])continue;const v=[];let g=0;for(const q of[i-1,i+1,i-GW,i+GW,i-GW-1,i-GW+1,i+GW-1,i+GW+1]){if(grid[q]||WM[q])g++;else v.push(TH[q])}
  if(v.length<4)continue;v.sort((a,b)=>a-b);const m=v[v.length>>1];if(grid[i]||Math.abs(TH[i]-m)>3){const d=m-TH[i];TH[i]=m;TH0u[i]+=d}}
@@ -986,6 +986,10 @@ for(const[x0,x1,y0,y1]of[[2736,2800,950,1040],[3040,3124,828,884]])for(let it=0;
 const DKR=(()=>{const A=[3252,1084],B=[3206,1092],l=Math.hypot(B[0]-A[0],B[1]-A[1]),ux=(B[0]-A[0])/l,uy=(B[1]-A[1])/l,hA=hT(A[0],A[1]),D=14,W=9;
  for(let y=Math.floor(1060/CS);y<=Math.floor(1115/CS);y++)for(let x=Math.floor(3195/CS);x<=Math.floor(3262/CS);x++){const cx=(x+.5)*CS,cy=(y+.5)*CS,t=(cx-A[0])*ux+(cy-A[1])*uy,d=Math.abs((cx-A[0])*(-uy)+(cy-A[1])*ux);if(t<4||t>l||d>W)continue;const i=y*GW+x;if(grid[i])continue;TH[i]=Math.min(TH[i],hA-D*clamp((t-4)/(l-10),0,1))}
  return{A,B,l,ux,uy,hA,D,W}})();
+// végső tüske/gödör-szűrő (2026-12-18, egész térkép): ahol egy cella >75 cm-rel tér el a 8 szomszéd mediánjától (és legalább 5 szomszéd szabad terep), a mediánra áll. Éles szintváltásokat (támfal, rakpart) nem bánt, mert ott a medián az egyik oldallal egyezik.
+{const ok=i=>!grid[i]&&!WM[i]&&BH[i]!==BH[i]&&!UPM[i];const skip=(x,y)=>(x>1850&&x<1960&&y>2290&&y<2430)||(x>2580&&x<2780&&y>930&&y<1100);let nf=0;
+ for(let it=0;it<3;it++){const T0=TH.slice();for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){const i=y*GW+x;if(!ok(i))continue;const px=(x+.5)*CS,py=(y+.5)*CS;if(skip(px,py))continue;const v=[];
+  for(const q of[i-1,i+1,i-GW,i+GW,i-GW-1,i-GW+1,i+GW-1,i+GW+1])if(ok(q))v.push(T0[q]);if(v.length<5)continue;v.sort((a,b)=>a-b);const m=v.length%2?v[v.length>>1]:(v[v.length/2-1]+v[v.length/2])/2;if(Math.abs(T0[i]-m)>3){const d=m-TH[i];TH[i]=m;TH0u[i]+=d;nf++}}}window.__SPK=nf}
 // ---- terep háló ----
 {const st=lowQ?16:8,nx=Math.ceil(W/st)+1,ny=Math.ceil(H/st)+1,pos=new Float32Array(nx*ny*3),uv=new Float32Array(nx*ny*2),col=new Float32Array(nx*ny*3),idx=[];
  const cP=new T.Color('#d8d2c6'),cG=new T.Color('#8fa866'),cM=new T.Color('#7d6f58'),tc=new T.Color();
@@ -1083,7 +1087,7 @@ const DKR=(()=>{const A=[3252,1084],B=[3206,1092],l=Math.hypot(B[0]-A[0],B[1]-A[
 // ---- areas ----
 {const G1=new GB(),G2=new GB(),G3=new GB(),G4=new GB();
  for(const a of areas){const k=AREACOL[a.k];if(a.k==='bridge')continue;if(!k)continue;
-  if(k==='g'||a.k==='water_park'||a.k==='ahw:traffic_island'||a.k==='pitch')flat(G1,[a.c],.3,48);else if(a.k==='parking')flat(G2,[a.c],.6,40);else flat(G4,[a.c],.3,40)}
+  if(k==='g'||a.k==='water_park'||a.k==='ahw:traffic_island'||a.k==='pitch')flat(G1,[a.c],.3,48);else if(a.k==='parking'){if(a.bb[0]>3050&&a.bb[3]<900&&a.bb[1]>300){/* Móricz rakpart parkolósávja: vízszintes lap a rakpart szintjén (a ráterítés a fal cellái fölött felgyűrődött) */const hs=[];for(let k=0;k<a.c.length;k+=2)hs.push(hT(a.c[k],a.c[k+1]));hs.sort((p,q)=>p-q);flat(G2,[a.c],hs[hs.length>>2]+.6,40,undefined,true)}else flat(G2,[a.c],.6,40)}else flat(G4,[a.c],.3,40)}
  if(islet)flat(G1,[islet.c],.32,48);
  G1.mesh(MAT({map:TX.grass}));G2.mesh(MAT({map:TX.asph,color:'#9a9a9a'}));G3.mesh(MAT({map:TX.pave,color:'#c9c3b6'}));G4.mesh(MAT({map:TX.pave,color:'#d8c79a'}))}
 // ---- plazas (macskakő) ----
@@ -1305,7 +1309,7 @@ function sidewalks(g,gk,r){const c=r.c,hw=r.w/2,SW=7,h0=.7,h1=1.32,T=14+hw;let L
   const fl=(y0+y1)/2<860&&(x0+x1)/2>3090,ux=fl?0:nx/(WALLW/2)*10,uy=fl?0:ny/(WALLW/2)*10,PB=[[P1[0]+ux,P1[1]+uy],[P2[0]+ux,P2[1]+uy],[P3[0]-ux,P3[1]-uy],[P4[0]-ux,P4[1]-uy]];
   const PP=[P1,P2,P3,P4];for(let e=0;e<4;e++){const a=PP[e],b=PP[(e+1)%4],ab=PB[e],bb=PB[(e+1)%4];const L=Math.hypot(b[0]-a[0],b[1]-a[1])/(hh*1.25);gb.quad([ab[0],wB(a[0],a[1])-4,ab[1]],[a[0],TT[e],a[1]],[b[0],TT[(e+1)%4],b[1]],[bb[0],wB(b[0],b[1])-4,bb[1]],[0,0],[0,1],[L,1],[L,0],x0>2700?DKW:col)}
   gb.quad([P1[0],ta,P1[1]],[P4[0],ta,P4[1]],[P3[0],tb,P3[1]],[P2[0],tb,P2[1]],[0,0],[0,1],[1,1],[1,0],col)}}
- gbB.mesh(MAT({map:TX.brick,vertexColors:true,side:T.DoubleSide}),1);gbC.mesh(MAT({color:'#c4c0b6',emissive:'#4a4844',emissiveIntensity:.6,side:T.DoubleSide,roughness:.95}),1);/* Móricz Zs. rakpart árvízvédelmi fala: sima beton (Mapillary 2016) */gbK.mesh(MAT({map:TX.stone,vertexColors:true,side:T.DoubleSide}),1)
+ gbB.mesh(MAT({map:TX.brick,vertexColors:true,side:T.DoubleSide}),1);gbC.mesh(MAT({map:TX.vas,color:'#d6d2c8',vertexColors:true,side:T.DoubleSide,roughness:.95}),1);/* Móricz Zs. rakpart árvízvédelmi fala: sima beton (Mapillary 2016) */gbK.mesh(MAT({map:TX.stone,vertexColors:true,side:T.DoubleSide}),1)
  // Bécsi kapu tér: kis fehér kerítés (bende fotója), 1,1 m: oszlopok + két korlát
  {const fm=MAT({color:'#f4f2ec'}),H=1.1*M;for(const[x0,y0,x1,y1]of FENCE){const l=Math.hypot(x1-x0,y1-y0),a=Math.atan2(y1-y0,x1-x0),n=Math.ceil(l/8);
   for(let k=0;k<=n;k++){const x=x0+(x1-x0)*k/n,y=y0+(y1-y0)*k/n,p=new T.Mesh(new T.BoxGeometry(.5,H,.5),fm);p.position.set(x,hT(x,y)+H/2,y);scene.add(p)}

@@ -1876,17 +1876,56 @@ const lampPos=[],stTrees=[];
   const hx=x+Math.cos(a)*3,hy=y+Math.sin(a)*3;q.setFromEuler(E.set(0,-a,0));mm.compose(pv.set(x+Math.cos(a)*1.5,17.6+hg,y+Math.sin(a)*1.5),q,sv.set(3.4,.35,.35));arm.setMatrixAt(i,mm);
   mm.compose(pv.set(hx,17+hg,hy),q.identity(),sv.set(1,1,1));head.setMatrixAt(i,mm);mm.compose(pv.set(hx,hT(hx,hy)+.95,hy),q.identity(),sv.set(1,1,1));pool.setMatrixAt(i,mm)});scene.add(pool);
  pole.castShadow=arm.castShadow=head.castShadow=true;scene.add(pole,head,arm);
- // sorfák (kisebb, szabályos koronájú)
- const k=stTrees.length,cr=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),MAT({color:'#ffffff',flatShading:true}),k),tr=new T.InstancedMesh(new T.CylinderGeometry(.25,.35,1,6),MAT({color:'#5a4232'}),k),col=new T.Color();
- stTrees.forEach(([x,y],i)=>{const r=9+rnd()*4,hg=hT(x,y);mm.compose(pv.set(x,r*.8+12+hg,y),q.setFromEuler(E.set(0,rnd()*6,0)),sv.set(r,r*1.1,r));cr.setMatrixAt(i,mm);col.setHSL(.24+rnd()*.06,.35+rnd()*.15,.26+rnd()*.08);cr.setColorAt(i,col);
-  mm.compose(pv.set(x,7+hg,y),q.identity(),sv.set(3,14,3));tr.setMatrixAt(i,mm)});cr.castShadow=tr.castShadow=true;cr.receiveShadow=true;scene.add(cr,tr)}
+ // sorfák: a valódi fákkal együtt rajzolódnak (lásd ---- fák ----)
+ for(let i=0;i<stTrees.length*5;i++)rnd()}
 
-// ---- fák ----
-{const n=trees.length;const crown=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),MAT({color:'#ffffff',flatShading:true}),n),trunk=new T.InstancedMesh(new T.CylinderGeometry(.18,.25,1,6),MAT({color:'#5a4232'}),n);
- const m=new T.Matrix4(),q=new T.Quaternion(),s=new T.Vector3(),p=new T.Vector3(),col=new T.Color();
- trees.forEach((t,i)=>{const r=t.r*.95,th=r*.9+8,hg=hT(t.x,t.y);p.set(t.x,th+r*.55+hg,t.y);q.setFromEuler(new T.Euler(0,rnd()*6,0));s.set(r,r*1.15,r);m.compose(p,q,s);crown.setMatrixAt(i,m);
-  col.setHSL(.22+rnd()*.08,.38+rnd()*.15,.24+rnd()*.1);crown.setColorAt(i,col);p.set(t.x,th/2+1+hg,t.y);s.set(4,th+2,4);m.compose(p,q.identity(),s);trunk.setMatrixAt(i,m)});
- crown.castShadow=trunk.castShadow=true;crown.receiveShadow=true;scene.add(crown,trunk)}
+// ---- fák (2026-12-18): törzs + ágak + csomós, leveles korona, 4 fajta (platán, hárs, vadgesztenye, gömbakác), fajtánként 2 változat, instancolva ----
+{for(let i=0;i<trees.length*4;i++)rnd();// a régi véletlen-sorrend megtartása
+ let sd=987654321;const R=()=>{sd|=0;sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ // levéltextúra: sok kis levél átlátszó háttéren (kártyákhoz) és sötétzöld háttéren (a korona belsejéhez)
+ const leafTex=(bg)=>ctex(256,(g,S)=>{if(bg){g.fillStyle=bg;g.fillRect(0,0,S,S)}else g.clearRect(0,0,S,S);for(let i=0;i<(bg?520:260);i++){const x=R()*S,y=R()*S,a=R()*6.28,l=10+R()*12,w=l*.42;const v=.55+R()*.6;g.fillStyle=`rgb(${(70*v)|0},${(105*v+20)|0},${(42*v)|0})`;
+   g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.ellipse(0,0,l/2,w/2,0,0,7);g.fill();g.strokeStyle='rgba(40,60,25,.5)';g.lineWidth=1;g.beginPath();g.moveTo(-l/2,0);g.lineTo(l/2,0);g.stroke();g.restore()}});
+ const LT=leafTex(null),LS=leafTex('#2c4220');for(const t of[LT,LS])t.colorSpace=T.SRGBColorSpace;
+ const BT=ctex(128,(g,S)=>{g.fillStyle='#ffffff';g.fillRect(0,0,S,S);for(let i=0;i<260;i++){const x=R()*S,v=150+R()*90|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(x,R()*S,1+R()*3,6+R()*30)}});
+ // geometria-építő
+ function GEO(){const P=[],N=[],U=[];return{P,N,U,tri(a,b,c,na,nb,nc,ua,ub,uc){P.push(...a,...b,...c);N.push(...na,...nb,...nc);U.push(...ua,...ub,...uc)},
+  build(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.computeBoundingSphere();return g}}}
+ const nrm=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]},sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ function limb(G,A,B,ra,rb,sides){const d=nrm(sub(B,A)),t0=Math.abs(d[1])<.9?[0,1,0]:[1,0,0],u=nrm(crs(d,t0)),v=crs(d,u),L=Math.hypot(...sub(B,A));
+  for(let i=0;i<sides;i++){const a0=i/sides*6.283,a1=(i+1)/sides*6.283,ring=(C,r,a)=>[C[0]+(u[0]*Math.cos(a)+v[0]*Math.sin(a))*r,C[1]+(u[1]*Math.cos(a)+v[1]*Math.sin(a))*r,C[2]+(u[2]*Math.cos(a)+v[2]*Math.sin(a))*r],nn=a=>[u[0]*Math.cos(a)+v[0]*Math.sin(a),u[1]*Math.cos(a)+v[1]*Math.sin(a),u[2]*Math.cos(a)+v[2]*Math.sin(a)];
+   const p0=ring(A,ra,a0),p1=ring(A,ra,a1),p2=ring(B,rb,a1),p3=ring(B,rb,a0),U0=[i/sides,0],U1=[(i+1)/sides,0],U2=[(i+1)/sides,L*3],U3=[i/sides,L*3];
+   G.tri(p0,p1,p2,nn(a0),nn(a1),nn(a1),U0,U1,U2);G.tri(p0,p2,p3,nn(a0),nn(a1),nn(a0),U0,U2,U3)}}
+ const ICO=new T.IcosahedronGeometry(1,1).toNonIndexed().attributes.position.array;
+ // SP: törzsmagasság (koronasugárban), korona középpontja, sugarai, csomók száma, levélszín
+ const SP={plat:{tr:1.25,cy:2.25,rx:1.05,ry:.95,cl:6,col:'#7f9a52',bark:'#b9ad94',tw:.085},hars:{tr:1.1,cy:2.35,rx:.9,ry:1.3,cl:6,col:'#6f9446',bark:'#6b5d4e',tw:.07},
+  gesz:{tr:1.0,cy:2.1,rx:1.0,ry:1.05,cl:6,col:'#4f7a36',bark:'#4f4339',tw:.075},gomb:{tr:.85,cy:1.6,rx:.95,ry:.85,cl:4,col:'#7fa04e',bark:'#5a4c3f',tw:.065}};
+ function mkTree(sp){const B=GEO(),C=GEO(),K=GEO(),o=SP[sp],top=[0,o.tr,0],ctr=[0,o.cy,0];
+  limb(B,[0,-.05,0],[0,o.tr+.25,0],o.tw,o.tw*.7,7);
+  const cl=[];for(let i=0;i<o.cl;i++){const a=i/o.cl*6.283+R()*.6,el=.15+R()*.55,r=.45+R()*.25;cl.push([Math.cos(a)*o.rx*r*Math.cos(el*.8),o.cy+(el-.35)*o.ry*.9,Math.sin(a)*o.rx*r*Math.cos(el*.8)])}cl.push([0,o.cy+o.ry*.45,0]);
+  for(const c of cl){const mid=[c[0]*.45,(o.tr+c[1])*.5,c[2]*.45];limb(B,[0,o.tr*.9,0],mid,o.tw*.55,o.tw*.38,5);limb(B,mid,c,o.tw*.38,o.tw*.18,5)}
+  for(const c of cl){const rr=(.5+R()*.18)*o.rx,ry=rr*(o.ry/o.rx)*.85;
+   for(let i=0;i<ICO.length;i+=9){const vs=[0,1,2].map(k=>{const x=ICO[i+3*k],y=ICO[i+3*k+1],z=ICO[i+3*k+2],j=1+(Math.sin(x*7.1+c[0]*3)*Math.cos(z*6.3+c[2]*5)+Math.sin(y*5.7))*.09;return[c[0]+x*rr*j,c[1]+y*ry*j,c[2]+z*rr*j]});
+    const ns=vs.map(v=>nrm([v[0]-ctr[0],(v[1]-ctr[1])*.7,v[2]-ctr[2]]));C.tri(vs[0],vs[1],vs[2],ns[0],ns[1],ns[2],[vs[0][0]*.7,vs[0][2]*.7],[vs[1][0]*.7,vs[1][2]*.7],[vs[2][0]*.7,vs[2][2]*.7])}
+   // levélkártyák a csomó felszínén, kifelé néző normállal
+   for(let i=0;i<13;i++){const th=R()*6.283,ph=Math.acos(2*R()-1)*.85,dir=[Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th)],p=[c[0]+dir[0]*rr*1.02,c[1]+dir[1]*ry*1.02,c[2]+dir[2]*rr*1.02],
+    t0=nrm(crs(dir,[R()-.5,1,R()-.5])),t1=crs(dir,t0),sz=.42*o.rx,q=(a,b)=>[p[0]+(t0[0]*a+t1[0]*b)*sz+dir[0]*.05,p[1]+(t0[1]*a+t1[1]*b)*sz,p[2]+(t0[2]*a+t1[2]*b)*sz+dir[2]*.05],n=nrm([p[0]-ctr[0],(p[1]-ctr[1])*.7,p[2]-ctr[2]]);
+    const A=q(-1,-1),Bq=q(1,-1),Cq=q(1,1),D=q(-1,1);K.tri(A,Bq,Cq,n,n,n,[0,0],[1,0],[1,1]);K.tri(A,Cq,D,n,n,n,[0,0],[1,1],[0,1])}}
+  return{b:B.build(),c:C.build(),k:K.build()}}
+ // fák szétosztása fajtákra
+ const list=[];const h2=(x,y)=>{const v=Math.sin(x*12.9898+y*78.233)*43758.5453;return v-Math.floor(v)};
+ for(const t of trees){const u=h2(t.x,t.y);list.push({x:t.x,y:t.y,r:t.r*.95,sp:u<.4?'plat':u<.75?'hars':'gesz'})}
+ for(const[x,y]of stTrees){const u=h2(x,y);list.push({x,y,r:9+h2(y,x)*4,sp:u<.6?'gomb':'hars'})}
+ const barkM={},leafC={},leafK={};let tris=0;
+ for(const sp of Object.keys(SP)){barkM[sp]=MAT({map:BT,color:SP[sp].bark,roughness:.95});leafC[sp]=MAT({map:LS,color:SP[sp].col,roughness:.85});
+  leafK[sp]=MAT({map:LT,color:SP[sp].col,alphaTest:.45,side:T.DoubleSide,roughness:.8})}
+ const dm=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:LT,alphaTest:.45});
+ const M4=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),S3=new T.Vector3(),E=new T.Euler(),col=new T.Color();
+ for(const sp of Object.keys(SP))for(let vv=0;vv<2;vv++){const L=list.filter(t=>t.sp===sp&&(h2(t.y+3,t.x)<.5?0:1)===vv);if(!L.length)continue;const G=mkTree(sp);
+  const mb=new T.InstancedMesh(G.b,barkM[sp],L.length),mc=new T.InstancedMesh(G.c,leafC[sp],L.length),mk=new T.InstancedMesh(G.k,leafK[sp],L.length);mk.customDepthMaterial=dm;
+  L.forEach((t,i)=>{const hg=hT(t.x,t.y),sc=t.r*(.92+h2(t.x+1,t.y)*.16);E.set(0,h2(t.x,t.y+7)*6.28,0);Q.setFromEuler(E);M4.compose(V.set(t.x,hg,t.y),Q,S3.set(sc,sc*(.95+h2(t.x,t.y+2)*.15),sc));mb.setMatrixAt(i,M4);mc.setMatrixAt(i,M4);mk.setMatrixAt(i,M4);
+   col.setHSL(0,0,1).offsetHSL((h2(t.x+5,t.y)-.5)*.04,(h2(t.x,t.y+5)-.5)*.2,(h2(t.x+9,t.y+9)-.5)*.12);mc.setColorAt(i,col);mk.setColorAt(i,col)});
+  for(const m of[mb,mc,mk]){m.castShadow=true;m.receiveShadow=true;scene.add(m)}tris+=L.length*(G.b.attributes.position.count+G.c.attributes.position.count+G.k.attributes.position.count)/3}
+ window.__TREES={n:list.length,tris,p:list.filter((t,i)=>i%97==0).map(t=>[t.x|0,t.y|0,t.sp])}}
 // ---- szobrok, kutak ----
 {const stone=MAT({color:'#d6cfbf'}),bronze=MAT({color:'#4f5b4a',metalness:.6,roughness:.45}),gold=MAT({color:'#c9a227',metalness:.8,roughness:.3}),wat=MAT({color:'#6aa9c4',roughness:.1,metalness:.2});
  for(const m of mons){const g=new T.Group();g.position.set(m.x,hT(m.x,m.y),m.y);

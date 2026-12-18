@@ -552,7 +552,7 @@ const R3=new T.WebGLRenderer({canvas:document.getElementById('w'),antialias:!low
 R3.shadowMap.enabled=true;R3.shadowMap.type=T.PCFSoftShadowMap;R3.toneMapping=T.ACESFilmicToneMapping;R3.toneMappingExposure=1.05;
 const scene=new T.Scene();
 const FOGC=new T.Color('#cfdbe3');scene.fog=new T.Fog(FOGC,500,2600);
-const camera=new T.PerspectiveCamera(62,1,1,4000);
+const camera=new T.PerspectiveCamera(62,1,1,4000);window.__R3D={scene,camera,T};
 cam.yaw=-Math.PI/2;cam.mode=0;cam.drag=0;cam.dragT=0;cam.h=0;
 function resize(){DPR=Math.min(window.__QDPR||(lowQ?1.5:2),devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;R3.setPixelRatio(DPR);R3.setSize(VW,VH,false);camera.aspect=VW/VH;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
@@ -796,7 +796,7 @@ for(const B of bridges){const r=B.r,c=B.c,cum=B.cum,deck=B.deck,hw=r.w/2+(r.car?
   for(let i=0;i+3<c.length;i+=2){const x0=c[i],y0=c[i+1],dx=c[i+2]-x0,dy=c[i+3]-y0,l=Math.hypot(dx,dy);if(l<.01)continue;const nx=-dy/l,ny=dx/l;for(let t=0;t<=l;t+=3)for(let o=-hw;o<=hw;o+=3)fix[cell(x0+dx*t/l+nx*o,y0+dy*t/l+ny*o)]=1}}
  // a várfalon (Kastély-bástya) belül a terep a felső (belvárosi/Káptalandomb) szinten marad, nem simul le a rakpartra
  const inW=new Uint8Array(GW*GH),pip2=(c,x,y)=>{let r=false;for(let i=0,j=c.length-2;i<c.length;j=i,i+=2){const xi=c[i],yi=c[i+1],xj=c[j],yj=c[j+1];if(((yi>y)!=(yj>y))&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)r=!r}return r};
- for(const w of walls){if(w.c.length<20)continue;for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const i=y*GW+x,px=(x+.5)*CS,py=(y+.5)*CS;if(WM[i]||!pip2(w.c,px,py))continue;inW[i]=1;TH[i]=Math.max(TH[i],10,hill(px,py))}}
+ for(const w of walls){if(w.c.length<20||(w.c[0]>3090&&w.c[1]<860))continue;/* az árvízvédelmi fal nem zárt vár: belseje nem emelhető */for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const i=y*GW+x,px=(x+.5)*CS,py=(y+.5)*CS;if(WM[i]||!pip2(w.c,px,py))continue;inW[i]=1;TH[i]=Math.max(TH[i],10,hill(px,py))}}
  const free=i=>!(fix[i]||inW[i]||RKM[i]||grid[i]||WM[i]||surf[i]===2||BH[i]===BH[i]);
  for(let it=0;it<300;it++)for(let y=Y0+1;y<Y1;y++)for(let x=X0+1;x<X1;x++){const i=y*GW+x;if(!free(i))continue;TH[i]=(TH[i-1]+TH[i+1]+TH[i-GW]+TH[i+GW])/4}}
 const pipW=(c,x,y)=>{let r=false;for(let i=0,j=c.length-2;i<c.length;j=i,i+=2){const xi=c[i],yi=c[i+1],xj=c[j],yj=c[j+1];if(((yi>y)!=(yj>y))&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)r=!r}return r};
@@ -833,7 +833,7 @@ for(let it=0;it<3;it++){const T2=TH.slice();for(let y=1;y<GH-1;y++)for(let x=1;x
 function smoothBox(bx0,bx1,by0,by1,keepPlaza){const X0=Math.floor(bx0/CS),X1=Math.floor(bx1/CS),Y0=Math.floor(by0/CS),Y1=Math.floor(by1/CS),fix=new Uint8Array(GW*GH);
  for(const r of roads){if(!r.car||r.br)continue;if(r.bb[2]<bx0-40||r.bb[0]>bx1+40||r.bb[3]<by0-40||r.bb[1]>by1+40)continue;const c=r.c,hw=r.w/2+3;
   for(let i=0;i+3<c.length;i+=2){const x0=c[i],y0=c[i+1],dx=c[i+2]-x0,dy=c[i+3]-y0,l=Math.hypot(dx,dy);if(l<.01)continue;const nx=-dy/l,ny=dx/l;for(let t=0;t<=l;t+=3)for(let o=-hw;o<=hw;o+=3)fix[cell(x0+dx*t/l+nx*o,y0+dy*t/l+ny*o)]=1}}
- const inW=new Uint8Array(GW*GH);for(const w of walls){if(w.c.length<20)continue;for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const px=(x+.5)*CS,py=(y+.5)*CS;if(pipW(w.c,px,py))inW[y*GW+x]=1}}
+ const inW=new Uint8Array(GW*GH);for(const w of walls){if(w.c.length<20||(w.c[0]>3090&&w.c[1]<860))continue;for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const px=(x+.5)*CS,py=(y+.5)*CS;if(pipW(w.c,px,py))inW[y*GW+x]=1}}
  // keepPlaza: a tér belseje (minden szomszéd is térszinten) marad vízszintes
  if(keepPlaza)for(let y=Y0+1;y<Y1;y++)for(let x=X0+1;x<X1;x++){const i=y*GW+x;if(surf[i]!==2&&surf[i]!==1)continue;let ok=1;for(const q of[i-1,i+1,i-GW,i+GW,i-GW-1,i-GW+1,i+GW-1,i+GW+1])if(Math.abs(TH[q]-TH[i])>.5){ok=0;break}if(ok)fix[i]=1}
  const free=i=>!(fix[i]||inW[i]||RKM[i]||grid[i]||WM[i]||BH[i]===BH[i]||UPM[i]);
@@ -858,7 +858,7 @@ function smoothBox(bx0,bx1,by0,by1,keepPlaza){const X0=Math.floor(bx0/CS),X1=Mat
  const ha=Math.max(TH[cell(c[0],c[1])],WATERY+5),hb=Math.max(TH[cell(c[c.length-2],c[c.length-1])],WATERY+5),hw=r.w/2+3;
  for(let i=0;i+3<c.length;i+=2){const x0=c[i],y0=c[i+1],dx=c[i+2]-x0,dy=c[i+3]-y0,l=Math.hypot(dx,dy);if(l<.5)continue;const nx=-dy/l,ny=dx/l;
   for(let t=0;t<=l;t+=3){const s=(cum[i/2]+t)/L,h=ha+(hb-ha)*s,x=x0+dx*t/l,y=y0+dy*t/l;for(let o=-hw;o<=hw;o+=3){const j=cell(x+nx*o,y+ny*o);if(WM[j]||grid[j]||RKM[j]||BH[j]===BH[j])continue;TH[j]=h}}}}}
-window.__G={grid,surf,RKM,WM,UPM,TH,BH};// Káptalandomb Rába-parti sétánya (fotó: bende): a várfal folyó felőli lábánál vízszintes, kb. 1,5 m-rel a víz fölötti kavicsos sétány
+window.__G={grid,surf,RKM,WM,UPM,TH,BH,walls};// Káptalandomb Rába-parti sétánya (fotó: bende): a várfal folyó felőli lábánál vízszintes, kb. 1,5 m-rel a víz fölötti kavicsos sétány
 {const sd=(c,x,y)=>{let m=1e9;for(let k=0;k+3<c.length;k+=2){const ax=c[k],ay=c[k+1],dx=c[k+2]-ax,dy=c[k+3]-ay,l2=dx*dx+dy*dy||1,t=clamp(((x-ax)*dx+(y-ay)*dy)/l2,0,1);m=Math.min(m,Math.hypot(ax+dx*t-x,ay+dy*t-y))}return m};
  const PROM=WATERY+6;for(const w of walls){if(w.c.length<20)continue;const X0=Math.max(1,((w.bb[0]-80)/CS)|0),X1=Math.min(GW-2,((w.bb[2]+80)/CS)|0),Y0=Math.max(1,((w.bb[1]-80)/CS)|0),Y1=Math.min(GH-2,((w.bb[3]+80)/CS)|0);
   for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const i=y*GW+x,px=(x+.5)*CS,py=(y+.5)*CS;if(WM[i]||grid[i]||RKM[i]||BH[i]===BH[i]||pipW(w.c,px,py))continue;if(px>2150&&py<1450)continue;// a Kastély-bástya felőli rész marad
@@ -900,10 +900,29 @@ for(const U of UNDERP){const R=-U.D/.08+U.Lt/2+40,x0=Math.max(1,((U.mx-R)/CS)|0)
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*GW+x;if(UPM[i]||UPM[i-1]||UPM[i+1]||UPM[i-GW]||UPM[i+GW]||BH[i]===BH[i]||surf[i]===1)continue;if(TH[i]<TH0u[i]-2){RST.push([i,TH[i]]);TH[i]=TH0u[i]}}}
 // keskeny, két bevágás közé szorult visszaállított sávok ne álljanak oszlopként: ha a szomszédok fele mély, maradjon lent
 for(let it=0;it<3;it++)for(const r of RST){const i=r[0];if(TH[i]===r[1])continue;let lo=0;for(const q of[i-1,i+1,i-GW,i+GW,i-GW-1,i-GW+1,i+GW-1,i+GW+1])if(TH[q]<TH[i]-8)lo++;if(lo>=4)TH[i]=r[1]}
+// késői Google-korrekció a gyenge régiókban (Kálóczy tér, Móricz Zs. rakpart, Káptalandomb): a fotós felülírások után, hogy ne írják felül a mért talajt
+window.__THpre=TH.slice();// a régi várfal koronája a korábbi (bende által jóváhagyott) terepből számolódik
+if(window.GFIX&&!window.__noGC){const G=GFIX,b=atob(G.d),q=new Int8Array(b.length);for(let i=0;i<b.length;i++)q[i]=b.charCodeAt(i)<<24>>24;
+ const f=(x,y)=>{const u=clamp((x-G.x0)/G.s-.5,0,G.w-1.001),v=clamp((y-G.y0)/G.s-.5,0,G.h-1.001),i=u|0,j=v|0,a=u-i,c=v-j,Q=(i,j)=>q[j*G.w+i]/2;return(Q(i,j)*(1-a)+Q(i+1,j)*a)*(1-c)+(Q(i,j+1)*(1-a)+Q(i+1,j+1)*a)*c};
+ const X1=G.x0+G.w*G.s,Y1=G.y0+G.h*G.s;for(let i=0;i<TH.length;i++){if(WM[i])continue;const x=cx(i),y=cy(i);if(x<G.x0||y<G.y0||x>=X1||y>=Y1)continue;const c=f(x,y);TH[i]+=c;TH0u[i]+=c}}
+// árvízvédelmi fal (Móricz Zs. rakpart): a fal két oldala közt éles lépcső; a késői korrekció rácsa a falon át rámpát húzott (lejtős fű + átszúró parkolósáv = fekete foltok)
+{const T0=TH.slice(),hq=(x,y)=>T0[cell(clamp(x,0,W-1),clamp(y,0,H-1))];
+ for(const w of walls){const c=w.c;if(!(c[0]>3090&&c[1]<860))continue;for(let i=0;i+3<c.length;i+=2){const x0=c[i],y0=c[i+1],dx=c[i+2]-x0,dy=c[i+3]-y0,l=Math.hypot(dx,dy);if(l<.1)continue;const nx=-dy/l,ny=dx/l,o=WALLW/2;
+  for(let t=0;t<=l;t+=3){const px=x0+dx*t/l,py=y0+dy*t/l,A=[],B=[];for(const d of[o+40,o+48,o+56]){A.push(hq(px+nx*d,py+ny*d));B.push(hq(px-nx*d,py-ny*d))}
+   const ma=A.sort((p,q)=>p-q)[1],mb=B.sort((p,q)=>p-q)[1],sd=ma<mb?1:-1,lo=Math.min(ma,mb),hi=Math.max(ma,mb);if(hi-lo<4)continue;
+   for(let d=o-3;d<=o+40;d+=3){const q=cell(clamp(px+nx*sd*d,0,W-1),clamp(py+ny*sd*d,0,H-1));if(WM[q]||BH[q]===BH[q])continue;const v=lo+(d>o+30?(T0[q]-lo)*0:0);if(TH[q]>v){const dd=v-TH[q];TH[q]+=dd;TH0u[q]+=dd}}
+   for(let d=o-3;d<=o+32;d+=3){const q=cell(clamp(px-nx*sd*d,0,W-1),clamp(py-ny*sd*d,0,H-1));if(WM[q]||BH[q]===BH[q]||grid[q]===2)continue;if(TH[q]<hi){const dd=hi-TH[q];TH[q]+=dd;TH0u[q]+=dd}}}}}}
+// parkolók (OSM amenity=parking): a terep a poligonon belül sík (legkisebb négyzetes sík), különben a ráterített aszfalt a lejtős fű alól foltokban (fekete cikcakk) látszott ki, pl. Móricz Zs. rakpart
+{const pp=(c,x,y)=>{let r=false;for(let i=0,j=c.length-2;i<c.length;j=i,i+=2){const xi=c[i],yi=c[i+1],xj=c[j],yj=c[j+1];if(((yi>y)!=(yj>y))&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)r=!r}return r};let np=0;
+ for(const a of areas){if(a.k!=='parking')continue;const[x0,y0,x1,y1]=a.bb,ids=[];for(let y=Math.max(0,Math.floor(y0/CS)-1);y<=Math.min(GH-1,Math.ceil(y1/CS)+1);y++)for(let x=Math.max(0,Math.floor(x0/CS)-1);x<=Math.min(GW-1,Math.ceil(x1/CS)+1);x++){const i=y*GW+x;if(WM[i]||BH[i]===BH[i]||UPM[i])continue;if(pp(a.c,(x+.5)*CS,(y+.5)*CS))ids.push(i)}
+  if(ids.length<3)continue;let n=0,sx=0,sy=0,sz=0,sxx=0,syy=0,sxy=0,sxz=0,syz=0;for(const i of ids){if(grid[i])continue;const x=cx(i)-x0,y=cy(i)-y0,z=TH[i];n++;sx+=x;sy+=y;sz+=z;sxx+=x*x;syy+=y*y;sxy+=x*y;sxz+=x*z;syz+=y*z}if(n<3)continue;
+  const A=[[sxx,sxy,sx],[sxy,syy,sy],[sx,sy,n]],B=[sxz,syz,sz],det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]),D=det(A);
+  let p=[0,0,sz/n];if(Math.abs(D)>1e-6)p=[0,1,2].map(k=>det(A.map((r,j)=>r.map((v,l)=>l===k?B[j]:v)))/D);const pl=i=>p[0]*(cx(i)-x0)+p[1]*(cy(i)-y0)+p[2];
+  let e=0;for(const i of ids)if(!grid[i])e+=(TH[i]-pl(i))**2;if(Math.sqrt(e/n)>8||Math.hypot(p[0],p[1])>.08){/* hosszú, kanyargó parkolósáv: síkra nem illeszthető, helyette a parkolón belüli simítás */const S=new Set(ids.filter(i=>!grid[i]));for(let it=0;it<40;it++)for(const i of S){let t=0,c=0;for(const q of[i-1,i+1,i-GW,i+GW,i-GW-1,i-GW+1,i+GW-1,i+GW+1])if(S.has(q)){t+=TH[q];c++}if(c>=3){const d=(t/c-TH[i])*.8;TH[i]+=d;TH0u[i]+=d}}np++;continue}for(const i of ids){const d=pl(i)-TH[i];TH[i]+=d;TH0u[i]+=d}np++}window.__PARK=np;window.__AR=areas}
 // Google-korrekció utáni maradék útlépcsők (pl. Rába kettős híd nyugati vége, Rónay J. u.): szomszédos útcellák közt max 2 egység (25%) ugrás, a különbséget kétfelé osztjuk
 {const nB=new Uint8Array(TH.length);for(let i=0;i<TH.length;i++)if(BH[i]===BH[i]){const x=i%GW,y=(i/GW)|0;for(let j=-3;j<=3;j++)for(let k=-3;k<=3;k++){const q=(y+j)*GW+x+k;if(q>=0&&q<TH.length)nB[q]=1}}
  const isR=i=>(surf[i]===1||surf[i]===2)&&!WM[i]&&!nB[i]&&!UPM[i]&&!grid[i];// hídvégek környéke kötött (a pálya szintje)
- for(let it=0;it<40;it++){let ch=0;for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){const i=y*GW+x;if(!isR(i))continue;for(const j of[i+1,i+GW]){if(!isR(j))continue;const d=TH[j]-TH[i],ex=Math.abs(d)-2;if(ex<=0)continue;const m=Math.sign(d)*ex/2;TH[i]+=m;TH[j]-=m;ch++}}if(!ch)break}}
+ for(let it=0;it<90;it++){let ch=0;for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){const i=y*GW+x;if(!isR(i))continue;for(const j of[i+1,i+GW]){if(!isR(j))continue;const d=TH[j]-TH[i],ex=Math.abs(d)-1.3;if(ex<=0)continue;const m=Math.sign(d)*ex/2;TH[i]+=m;TH[j]-=m;ch++}}if(!ch)break}}
 // támfalak: ahol két szomszédos cella között 75 cm-nél nagyobb a szintugrás (nem víz, nem épület, nem lépcső/gyalogút)
 const RWALL=[];
 {const gap=new Uint8Array(GW*GH);
@@ -1053,7 +1072,7 @@ const DKR=(()=>{const A=[3252,1084],B=[3206,1092],l=Math.hypot(B[0]-A[0],B[1]-A[
 // ---- areas ----
 {const G1=new GB(),G2=new GB(),G3=new GB(),G4=new GB();
  for(const a of areas){const k=AREACOL[a.k];if(a.k==='bridge')continue;if(!k)continue;
-  if(k==='g'||a.k==='water_park'||a.k==='ahw:traffic_island'||a.k==='pitch')flat(G1,[a.c],.3,48);else if(a.k==='parking')flat(G2,[a.c],.35,40);else flat(G4,[a.c],.3,40)}
+  if(k==='g'||a.k==='water_park'||a.k==='ahw:traffic_island'||a.k==='pitch')flat(G1,[a.c],.3,48);else if(a.k==='parking')flat(G2,[a.c],.6,40);else flat(G4,[a.c],.3,40)}
  if(islet)flat(G1,[islet.c],.32,48);
  G1.mesh(MAT({map:TX.grass}));G2.mesh(MAT({map:TX.asph,color:'#9a9a9a'}));G3.mesh(MAT({map:TX.pave,color:'#c9c3b6'}));G4.mesh(MAT({map:TX.pave,color:'#d8c79a'}))}
 // ---- plazas (macskakő) ----
@@ -1261,10 +1280,12 @@ function sidewalks(g,gk,r){const c=r.c,hw=r.w/2,SW=7,h0=.7,h1=1.32,T=14+hw;let L
  const sides=(x,y)=>{let lo=1e9,hi=-1e9;for(let a=0;a<6.3;a+=.785){const h=hT(x+Math.cos(a)*(WALLW/2+36),y+Math.sin(a)*(WALLW/2+36));lo=Math.min(lo,h);hi=Math.max(hi,h)}return[lo,hi]};
  const wB=(x,y)=>sides(x,y)[0],wT=(x,y)=>{const[lo,hi]=sides(x,y);if(y<860&&x>3090)return hi+1.2*M;/* rakparti árvízvédelmi fal: mellvéd a magasabb oldal fölött */return hi-lo>4?hi+1.2*M:hT(x,y)+hh};
  // a fal koronája vízszintes (a régi a terepet követte, rámpaszerű lett): csúcsonként számolt magasság, majd a falon belül kiegyenlítve
- for(const w of walls){const c=w.c,n=c.length/2;let tv=[];for(let k=0;k<n;k++)tv.push(wT(c[2*k],c[2*k+1]));
-  const mn=Math.min(...tv),mxv=Math.max(...tv);if(mxv-mn<=18)tv=tv.map(()=>mxv);else{const t0=tv.slice();tv=t0.map((_,k)=>{let m=-1e9;for(let d=-3;d<=3;d++){const q=k+d;if(q>=0&&q<n)m=Math.max(m,t0[q])}return m})}
+ for(const w of walls){const c=w.c,n=c.length/2;let tv=[];const cur=(c[0]>3090&&c[1]<860)||!window.__THpre?null:TH.slice();if(cur)TH.set(__THpre);for(let k=0;k<n;k++)tv.push(wT(c[2*k],c[2*k+1]));
+  const fw=c[0]>3090&&c[1]<860;/* árvízvédelmi fal: csúcsonként a magas oldal + 1,2 m, nincs kiegyenlítés (különben 6 m-rel túl magas lett) */const mn=Math.min(...tv),mxv=Math.max(...tv);const rw=new Uint8Array(n);/* támfalként álló szakasz (a fal két oldala közt >1 m): korona = a magas oldal mért szintje + 1,2 m mellvéd, csúcsonként (Google-talaj alapján ellenőrizve, 2026-12-18) */
+  for(let k=0;k<n;k++){const a=Math.max(0,k-1),b=Math.min(n-1,k+1),dx=c[2*b]-c[2*a],dy=c[2*b+1]-c[2*a+1],l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,x=c[2*k],y=c[2*k+1];let hi=-1e9,lo=1e9;for(const sg of[1,-1]){const v=[16,24,32,40].map(r=>hT(x+nx*r*sg,y+ny*r*sg)).sort((p,q)=>p-q),m=(v[1]+v[2])/2;hi=Math.max(hi,m);lo=Math.min(lo,m)}if(fw){tv[k]=hi+1.2*M;rw[k]=1}}
+  if(fw||rw.some(v=>v)&&mxv-mn>18){const t0=tv.slice();tv=t0.map((_,k)=>{if(!rw[k]&&!fw){let m=-1e9;for(let d=-3;d<=3;d++){const q=k+d;if(q>=0&&q<n&&!rw[q])m=Math.max(m,t0[q])}return m>-1e9?m:t0[k]}const a=[t0[Math.max(0,k-1)],t0[k],t0[Math.min(n-1,k+1)]].sort((p,q)=>p-q);return a[1]})}else if(mxv-mn<=18)tv=tv.map(()=>mxv);else{const t0=tv.slice();tv=t0.map((_,k)=>{let m=-1e9;for(let d=-3;d<=3;d++){const q=k+d;if(q>=0&&q<n)m=Math.max(m,t0[q])}return m})}
   for(let k=0;k<n;k++)tv[k]=Math.max(tv[k],wB(c[2*k],c[2*k+1])+3*M);
-  for(let k=0;k<n;k++){const x=c[2*k],y=c[2*k+1];if(x>2740&&x<2790&&y>985&&y<1035)tv[k]=Math.min(tv[k],hT(2766,1072)+M)}// a Dunakapu-fal nyugati csonkja csak mellvéd a tér szintjén
+  for(let k=0;k<n;k++){const x=c[2*k],y=c[2*k+1];if(x>2740&&x<2790&&y>985&&y<1035)tv[k]=Math.min(tv[k],hT(2766,1072)+M)}if(cur)TH.set(cur);(window.__WT=window.__WT||[]).push({c:Array.from(c),tv:tv.slice()});// a Dunakapu-fal nyugati csonkja csak mellvéd a tér szintjén
   for(let i=0;i<n-1;i++){const x0=c[2*i],y0=c[2*i+1],x1=c[2*i+2],y1=c[2*i+3],dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy);if(l<.1)continue;
   // a Kastély-bástya és a Dunakapu fala vörös tégla, a Rába-parti (Püspökvár alatti) szakaszok szürke kőfal (fotó: bende)
   const gb=((x0+x1)/2>2100&&(y0+y1)/2<1420)&&x0<=2700?gbB:gbK;// a Dunakapu fala is világos kő (fotó)

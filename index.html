@@ -598,6 +598,18 @@ const TX={
   const x0=s*.3,w=s*.4,y0=s*.2,h=s*.52;g.fillStyle='#cfcfcf';g.fillRect(x0-10,y0-10,w+20,h+22);
   g.fillStyle='#2d3a45';g.fillRect(x0,y0,w,h);const gr=g.createLinearGradient(x0,y0,x0+w,y0+h);gr.addColorStop(0,'rgba(170,200,225,.55)');gr.addColorStop(.5,'rgba(60,80,100,.1)');gr.addColorStop(1,'rgba(150,180,210,.35)');g.fillStyle=gr;g.fillRect(x0,y0,w,h);
   g.fillStyle='#f4f4f4';g.fillRect(x0+w/2-3,y0,6,h);g.fillRect(x0,y0+h*.32,w,5);g.fillStyle='#bdbdbd';g.fillRect(x0-14,y0+h+6,w+28,8)}),
+ fac2:ctex(256,(g,s)=>{ // barokk/klasszicista belvárosi ablaktengely (Street View, Király u., Széchenyi tér): lizénák, füles keret, egyenes szemöldökpárkány zárókővel, könyöklő alatt kötény
+  g.fillStyle='#ffffff';g.fillRect(0,0,s,s);noise(g,s,800,['#f2f2f2','#e8e8e8'],3);
+  g.fillStyle='#ececec';g.fillRect(0,0,12,s);g.fillRect(s-12,0,12,s);g.fillStyle='rgba(0,0,0,.08)';g.fillRect(12,0,2,s);g.fillRect(s-14,0,2,s);// lizénák
+  g.fillStyle='#d9d9d9';g.fillRect(0,s-14,s,14);g.fillStyle='#f0f0f0';g.fillRect(0,s-17,s,4);// övpárkány
+  const x0=s*.3,w=s*.4,y0=s*.2,h=s*.52;
+  g.fillStyle='#f3f3f3';g.fillRect(x0-13,y0-12,w+26,h+20);g.fillRect(x0-19,y0-12,w+38,12);// füles keret
+  g.fillStyle='rgba(0,0,0,.14)';g.fillRect(x0-13,y0+h+8,w+26,2);g.fillRect(x0+w+13,y0,2,h+8);
+  g.fillStyle='#fafafa';g.fillRect(x0-24,y0-30,w+48,9);g.fillStyle='#e2e2e2';g.fillRect(x0-20,y0-21,w+40,5);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(x0-24,y0-21,w+48,2);// szemöldökpárkány
+  g.fillStyle='#f7f7f7';g.beginPath();g.moveTo(x0+w/2-9,y0-12);g.lineTo(x0+w/2+9,y0-12);g.lineTo(x0+w/2+6,y0+4);g.lineTo(x0+w/2-6,y0+4);g.fill();// zárókő
+  g.fillStyle='#2d3a45';g.fillRect(x0,y0,w,h);const gr=g.createLinearGradient(x0,y0,x0+w,y0+h);gr.addColorStop(0,'rgba(170,200,225,.55)');gr.addColorStop(.5,'rgba(60,80,100,.1)');gr.addColorStop(1,'rgba(150,180,210,.35)');g.fillStyle=gr;g.fillRect(x0,y0,w,h);
+  g.fillStyle='#f4f4f4';g.fillRect(x0+w/2-3,y0,6,h);g.fillRect(x0,y0+h*.32,w,5);
+  g.fillStyle='#bdbdbd';g.fillRect(x0-16,y0+h+6,w+32,8);g.fillStyle='#e9e9e9';g.fillRect(x0-6,y0+h+14,w+12,s-17-(y0+h+14)-4);g.fillStyle='rgba(0,0,0,.1)';g.fillRect(x0+4,y0+h+19,w-8,2);g.fillRect(x0+4,y0+h+19,2,s-17-(y0+h+19)-9)}),
  shop:(()=>{const t=ctex(1024,(g,S)=>{const s=256;g.fillStyle='#ffffff';g.fillRect(0,0,S,S);noise(g,S,2400,['#ededed'],3);
   // 4 földszinti típus egymás mellett: üzletportál, kapualj, rácsos ablak, fa portál üveges ajtóval
   for(let k=0;k<4;k++){const x0=k*s;g.fillStyle='#c9c4ba';g.fillRect(x0,s*3.6,s,S-s*3.6);// lábazat
@@ -1366,7 +1378,7 @@ for(const r of OX.roofs){if(r.x<0||r.y<0||r.x>W||r.y>H)continue;const b=blds.fin
  if(r.sh==='f'){b.flat=true;if(!b.col)b.col='#9a9a96'}else if(r.sh){b.flat=false;b.rsh=r.sh}
  if(r.h>0&&!LVO[b.n]){b.lv=Math.max(1,Math.round((r.sh&&r.sh!=='f'?r.h*.78:r.h)/3.2));b.lvK=true}
  if(r.col)b.rcol={brown:'#7a4b32',grey:'#808080',gray:'#808080',red:'#a3331e',green:'#4e6b57'}[r.col]||r.col}
-{const gV=new GB(),gM2=new GB(),gC=new GB(),gW=new GB(),gS=new GB(),gR=new GB(),gF=new GB(),gPl=new GB();const LH=3.2*M,BAY=3.6*M;
+{const gW2=new GB(),gV=new GB(),gM2=new GB(),gC=new GB(),gW=new GB(),gS=new GB(),gR=new GB(),gF=new GB(),gPl=new GB();const LH=3.2*M,BAY=3.6*M;
 // Dunakapu tér házsora (fotók: bende): sárga, vörös, modern szürke, bézsszürke, narancs, sárga; a Bástya u. sarkán fehér
  const DKH=b=>{const k=Math.round(b.bb[0])+','+Math.round(b.bb[1]);return{'2856,1250':'#efd27a','2860,1276':'#e08a3c','3040,1158':'#c0644a','3110,1118':'#d9653a','3228,1088':'#f1cf68','3194,996':'#f1efe8','2974,1268':'#cdbfa6','3016,1260':'#e9d9c4','2956,1194':'#dfe5ea','2734,4510':'#ece3cb','3140,4400':'#ece3cb'}[k]||null};// Street View + fotók
  for(const b of blds)if(Math.round(b.bb[0])===3040&&Math.round(b.bb[1])===1158)b.col='#5d6266';
@@ -1382,18 +1394,19 @@ for(const r of OX.roofs){if(r.x<0||r.y<0||r.x>W||r.y>H)continue;const b=blds.fin
    const ridge=y=>[[F.x,y,F.y],[K.x,y,K.y]];const[r1,r2]=ridge(ht+.9*M);gR.quad(p(F,-1.25,ht-.1),p(K,-1.25,ht+.5),[K.x,ht+.9*M,K.y],r1,[0,0],[.4,0],[.4,.4],[0,.4],rc);gR.quad(r1,[K.x,ht+.9*M,K.y],p(K,1.25,ht+.5),p(F,1.25,ht-.1),[0,0],[.4,0],[.4,.4],[0,.4],rc);
    gR.tri(p(F,-1.25,ht-.1),r1,p(F,1.25,ht-.1),[0,0],[.2,.3],[.4,0],rc)}};
  const COMM=new Set();for(const r of roads){if(!(r.t==='pedestrian'||/primary|secondary/.test(r.t)))continue;const c=r.c;for(let i=0;i+3<c.length;i+=2){const dx=c[i+2]-c[i],dy=c[i+3]-c[i+1],l=Math.hypot(dx,dy);for(let t=0;t<=l;t+=6){const x=c[i]+dx*t/(l||1),y=c[i+1]+dy*t/(l||1);for(let ox=-40;ox<=40;ox+=8)for(let oy=-40;oy<=40;oy+=8)COMM.add(cell(x+ox,y+oy))}}}
- for(const b of blds){const c=b.c;if(c.length<8||b.n==='Dunakapu mélygarázs'||b.n==='Westy Hajó Étterem')continue;const pP0=gPl.p.length,pV0=gV.p.length,pM0=gM2.p.length,pC0=gC.p.length,pW0=gW.p.length,pS0=gS.p.length,pR0=gR.p.length,pF0=gF.p.length,uw0=gW.u.length,us0=gS.u.length,ou=(rnd()*8)|0,ov=(rnd()*8)|0;let lv=LVO[b.n]||b.lv;const h=b.pow?Math.max(lv,5)*LH:lv*LH;b.h=h;
+ for(const b of blds){const c=b.c;if(c.length<8||b.n==='Dunakapu mélygarázs'||b.n==='Westy Hajó Étterem')continue;const pW20=gW2.p.length,uw20=gW2.u.length,pP0=gPl.p.length,pV0=gV.p.length,pM0=gM2.p.length,pC0=gC.p.length,pW0=gW.p.length,pS0=gS.p.length,pR0=gR.p.length,pF0=gF.p.length,uw0=gW.u.length,us0=gS.u.length,ou=(rnd()*8)|0,ov=(rnd()*8)|0;let lv=LVO[b.n]||b.lv;const h=b.pow?Math.max(lv,5)*LH:lv*LH;b.h=h;
   const fc=new T.Color(FCOL[b.n]?FCOL[b.n]:(Math.abs(b.bb[0]-2962)<2&&Math.abs(b.bb[1]-1646)<2)?'#f6d77e':b.n==='Városháza'?'#e6dfcf':b.n==='Győri Hittudományi Főiskola'?'#d9d1c1':b.pow?'#efe6d0':b.flat?pick(['#d4d4d0','#c9ccce','#dedad2','#bfc3c4']):(inOld(c[0],c[1])?OLDP:FACC)[(rnd()*FACC.length)|0]||OLDP[0]);{const dk=DKH(b);if(dk)fc.set(dk)}
   const pts=ringPts(c);const n=pts.length;const shR=rnd(),shop=!b.flat&&!b.pow&&lv>=2&&shR<(pts.some(p=>COMM.has(cell(p.x,p.y)))?.6:.15);// Street View: mellékutcákban (pl. Liszt F. u.) lakóház-földszint, üzletsor csak a sétáló- és főutcákon
+  const GWb=(!b.pow&&!b.flat&&(inOld(c[0],c[1])||lv<=4)&&((Math.sin(c[0]*.731+c[1]*1.913)*43758.5)%1+1)%1<(inOld(c[0],c[1])?.75:.5))?gW2:gW;// belvárosi házak ~70%-a díszesebb (füles keret, szemöldökpárkány)
   for(const hr of b.holes){const hp=ringPts(hr),hn=hp.length;for(let i=0;i<hn;i++){const a=hp[i],q=hp[(i+1)%hn],L=Math.hypot(q.x-a.x,q.y-a.y);if(L<.5)continue;const u1=Math.max(1,Math.round(L/BAY));
-   gW.quad([a.x,0,a.y],[a.x,h,a.y],[q.x,h,q.y],[q.x,0,q.y],[0,0],[0,h/LH],[u1,h/LH],[u1,0],fc)}}
+   GWb.quad([a.x,0,a.y],[a.x,h,a.y],[q.x,h,q.y],[q.x,0,q.y],[0,0],[0,h/LH],[u1,h/LH],[u1,0],fc)}}
   for(let i=0;i<n;i++){const a=pts[i],q=pts[(i+1)%n],L=Math.hypot(q.x-a.x,q.y-a.y);if(L<.5)continue;const u1=Math.max(1,Math.round(L/BAY));
    if(shop){gS.quad([a.x,0,a.y],[a.x,LH,a.y],[q.x,LH,q.y],[q.x,0,q.y],[0,0],[0,1],[u1,1],[u1,0],fc);
-    gW.quad([a.x,LH,a.y],[a.x,h,a.y],[q.x,h,q.y],[q.x,LH,q.y],[0,0],[0,lv-1],[u1,lv-1],[u1,0],fc)}
+    GWb.quad([a.x,LH,a.y],[a.x,h,a.y],[q.x,h,q.y],[q.x,LH,q.y],[0,0],[0,lv-1],[u1,lv-1],[u1,0],fc)}
    else if(b.n==='Győri Nemzeti Színház'){gV.quad([a.x,0,a.y],[a.x,h,a.y],[q.x,h,q.y],[q.x,0,q.y],[0,0],[0,h/(20*M)],[L/(20*M),h/(20*M)],[L/(20*M),0],new T.Color('#ffffff'))}
    else if(b.flat&&!b.pow){gM2.quad([a.x,0,a.y],[a.x,h,a.y],[q.x,h,q.y],[q.x,0,q.y],[0,0],[0,h/LH],[L/(4*M),h/LH],[L/(4*M),0],fc)}
    else if(b.pow){const u2=Math.max(1,Math.round(L/(5.5*M)));gC.quad([a.x,0,a.y],[a.x,h,a.y],[q.x,h,q.y],[q.x,0,q.y],[0,0],[0,1],[u2,1],[u2,0],fc)}
-   else gW.quad([a.x,0,a.y],[a.x,h,a.y],[q.x,h,q.y],[q.x,0,q.y],[0,0],[0,h/LH],[u1,h/LH],[u1,0],fc)}
+   else GWb.quad([a.x,0,a.y],[a.x,h,a.y],[q.x,h,q.y],[q.x,0,q.y],[0,0],[0,h/LH],[u1,h/LH],[u1,0],fc)}
   // lábazat (Street View, Király u.): a hagyományos házak alján ~0,9 m sötétebb, szürkés kő/vakolat sáv
   if(!b.pow&&!b.flat&&!shop&&lv<=6){let mx0=0,my0=0;for(const p of pts){mx0+=p.x;my0+=p.y}mx0/=n;my0/=n;const pc=fc.clone().lerp(new T.Color('#8d8a84'),.55);
    for(let i=0;i<n;i++){const a=pts[i],q=pts[(i+1)%n],L=Math.hypot(q.x-a.x,q.y-a.y);if(L<2)continue;let nx=(q.y-a.y)/L,ny=-(q.x-a.x)/L;if(nx*(mx0-(a.x+q.x)/2)+ny*(my0-(a.y+q.y)/2)>0){nx=-nx;ny=-ny}const o=.25;
@@ -1436,15 +1449,15 @@ for(const r of OX.roofs){if(r.x<0||r.y<0||r.x>W||r.y>H)continue;const b=blds.fin
      gR.quad([a.x,h,a.y],[q.x,h,q.y],[B.x,h+rh,B.y],[A.x,h+rh,A.y],[0,0],[L,0],[L,1.6],[0,1.6],rc);
      if(b.rl&&!b.pow&&L*20>6*M&&rh>=3.6*M)dormers(a,q,A,B,h,rh,fc,rc)}
     const top=[];for(const p of r.out)top.push(p.x,p.y);top.push(r.out[0].x,r.out[0].y);flat(gR,[top],h+rh,20,rc,true);done=true;b.rh=rh}}
-  for(let k=uw0;k<gW.u.length;k+=2){gW.u[k]+=ou;gW.u[k+1]+=ov}b.pP0=pP0;b.pV0=pV0;b.pM0=pM0;b.pC0=pC0;b.pW0=pW0;b.pS0=pS0;b.pR0=pR0;b.pF0=pF0;for(let k=us0;k<gS.u.length;k+=2){gS.u[k]+=ou}
+  for(let k=uw0;k<gW.u.length;k+=2){gW.u[k]+=ou;gW.u[k+1]+=ov}for(let k=uw20;k<gW2.u.length;k+=2){gW2.u[k]+=ou;gW2.u[k+1]+=ov}b.pW20=pW20;b.pP0=pP0;b.pV0=pV0;b.pM0=pM0;b.pC0=pC0;b.pW0=pW0;b.pS0=pS0;b.pR0=pR0;b.pF0=pF0;for(let k=us0;k<gS.u.length;k+=2){gS.u[k]+=ou}
   if(!done){flat(gF,[c],h,30,rc,true);
    // párkány a lapos tető szélén
    for(let i=0;i<n;i++){const a=pts[i],q=pts[(i+1)%n];gW.quad([a.x,h,a.y],[a.x,h+2,a.y],[q.x,h+2,q.y],[q.x,h,q.y],[0,.95],[0,.99],[.1,.99],[.1,.95],fc)}}}
  {const L2=blds.filter(b=>b.pW0!==undefined);L2.forEach((b,k)=>{const nb=L2[k+1];let mn=1e9,sm=0,n=0;for(let i=0;i<b.c.length;i+=2){const h=hT(b.c[i],b.c[i+1]);mn=Math.min(mn,h);sm+=h;n++}const av=sm/n;b.base=av;
-  for(const[gb,key]of[[gPl,'pP0'],[gV,'pV0'],[gM2,'pM0'],[gC,'pC0'],[gW,'pW0'],[gS,'pS0'],[gR,'pR0'],[gF,'pF0']]){const e=nb?nb[key]:gb.p.length;for(let i=b[key]+1;i<e;i+=3)gb.p[i]=gb.p[i]<=.001?mn-1.5:gb.p[i]+av}})}
+  for(const[gb,key]of[[gW2,'pW20'],[gPl,'pP0'],[gV,'pV0'],[gM2,'pM0'],[gC,'pC0'],[gW,'pW0'],[gS,'pS0'],[gR,'pR0'],[gF,'pF0']]){const e=nb?nb[key]:gb.p.length;for(let i=b[key]+1;i<e;i+=3)gb.p[i]=gb.p[i]<=.001?mn-1.5:gb.p[i]+av}})}
  // fal normálok: a gyűrű irányától függően kifelé kell nézzen -> DoubleSide helyett ellenőrzött irány
  const wm=MAT({map:TX.fac,vertexColors:true,side:T.DoubleSide,emissiveMap:litTex,emissive:'#ffd9a0',emissiveIntensity:0});winM=wm;
- gW.mesh(wm,1);if(gPl.p.length)gPl.mesh(MAT({map:TX.flat,vertexColors:true,side:T.DoubleSide,roughness:.9}),0);if(gV.p.length)gV.mesh(MAT({map:TX.vas,vertexColors:true,side:T.DoubleSide,roughness:.4}),1);if(gM2.p.length)gM2.mesh(MAT({map:TX.mall,vertexColors:true,side:T.DoubleSide,roughness:.6}),1);if(gC.p.length)gC.mesh(MAT({map:TX.chw,vertexColors:true,side:T.DoubleSide}),1);shopM=MAT({map:TX.shop,vertexColors:true,side:T.DoubleSide,emissiveMap:shopTex,emissive:'#ffe2b0',emissiveIntensity:0});gS.mesh(shopM,1);gR.mesh(MAT({map:TX.roof,vertexColors:true,side:T.DoubleSide,roughness:.8}),1);gF.mesh(MAT({map:TX.flat,vertexColors:true,side:T.DoubleSide}),1)}
+ gW.mesh(wm,1);if(gW2.p.length){const wm2=wm.clone();wm2.map=TX.fac2;gW2.mesh(wm2,1);window.__WM2=wm2}if(gPl.p.length)gPl.mesh(MAT({map:TX.flat,vertexColors:true,side:T.DoubleSide,roughness:.9}),0);if(gV.p.length)gV.mesh(MAT({map:TX.vas,vertexColors:true,side:T.DoubleSide,roughness:.4}),1);if(gM2.p.length)gM2.mesh(MAT({map:TX.mall,vertexColors:true,side:T.DoubleSide,roughness:.6}),1);if(gC.p.length)gC.mesh(MAT({map:TX.chw,vertexColors:true,side:T.DoubleSide}),1);shopM=MAT({map:TX.shop,vertexColors:true,side:T.DoubleSide,emissiveMap:shopTex,emissive:'#ffe2b0',emissiveIntensity:0});gS.mesh(shopM,1);gR.mesh(MAT({map:TX.roof,vertexColors:true,side:T.DoubleSide,roughness:.8}),1);gF.mesh(MAT({map:TX.flat,vertexColors:true,side:T.DoubleSide}),1)}
 
 
 // ================= 2. FÁZIS: nevezetességek, hidak, lámpák, sorfák =================
@@ -2173,21 +2186,23 @@ function mergeStatic(){scene.updateMatrixWorld(true);const by=new Map(),rm=[];sc
  const ldT=(src,rep,cb)=>{const im=new Image();im.onload=()=>{const t=new T.Texture(im);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=lowQ?2:8;t.needsUpdate=true;cb(t)};im.src=src};
 
  // homlokzat-domborzat (2026-12-18): az ablaktengely-textúra geometriájából magasságtérkép (bemélyedő ablak, kiálló keret, könyöklő, övpárkány) + a vakolat-normál; az üveg simább (tükröz)
- function facPBR(PN){const S=256,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.drawImage(PN.image,0,0,S,S);const pn=g.getImageData(0,0,S,S),H=new Float32Array(S*S);
+ function facPBR(PN,v2){const S=256,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.drawImage(PN.image,0,0,S,S);const pn=g.getImageData(0,0,S,S),H=new Float32Array(S*S);
   const x0=S*.3,w=S*.4,y0=S*.2,h=S*.52,R=(a,b,cc,d,v)=>{for(let y=Math.max(0,b|0);y<Math.min(S,(b+d)|0);y++)for(let x=Math.max(0,a|0);x<Math.min(S,(a+cc)|0);x++)H[y*S+x]=v};
-  R(0,0,S,S,.5);R(0,S-16,S,16,.75);R(0,S-14,S,14,.65);R(x0-10,y0-10,w+20,h+22,.62);R(x0-4,y0-4,w+8,h+8,.56);R(x0,y0,w,h,.05);R(x0+w/2-3,y0,6,h,.2);R(x0,y0+h*.32,w,5,.2);R(x0-14,y0+h+6,w+28,8,.85);
+  if(!v2){R(0,0,S,S,.5);R(0,S-16,S,16,.75);R(0,S-14,S,14,.65);R(x0-10,y0-10,w+20,h+22,.62);R(x0-4,y0-4,w+8,h+8,.56);R(x0,y0,w,h,.05);R(x0+w/2-3,y0,6,h,.2);R(x0,y0+h*.32,w,5,.2);R(x0-14,y0+h+6,w+28,8,.85)}
+  else{R(0,0,S,S,.5);R(0,0,12,S,.6);R(S-12,0,12,S,.6);R(0,S-17,S,17,.78);R(0,S-14,S,14,.68);R(x0-13,y0-12,w+26,h+20,.64);R(x0-19,y0-12,w+38,12,.64);R(x0-5,y0-5,w+10,h+10,.57);R(x0-24,y0-30,w+48,9,.9);R(x0-20,y0-21,w+40,5,.82);R(x0+w/2-8,y0-12,16,15,.75);
+   R(x0,y0,w,h,.05);R(x0+w/2-3,y0,6,h,.2);R(x0,y0+h*.32,w,5,.2);R(x0-16,y0+h+6,w+32,8,.88);R(x0-6,y0+h+14,w+12,S-17-(y0+h+14)-4,.58);R(x0+4,y0+h+19,w-8,S-17-(y0+h+19)-9,.52)}
   const rg=document.createElement('canvas');rg.width=rg.height=S;const rx=rg.getContext('2d'),rd=rx.createImageData(S,S),out=g.createImageData(S,S),k=6;
   for(let y=0;y<S;y++)for(let x=0;x<S;x++){const i=y*S+x,hx=H[y*S+((x+1)%S)]-H[y*S+((x+S-1)%S)],hy=H[((y+1)%S)*S+x]-H[((y+S-1)%S)*S+x];
    let nx=(pn.data[i*4]/127.5-1)*.55-hx*k,ny=(pn.data[i*4+1]/127.5-1)*.55+hy*k,nz=1;const l=Math.hypot(nx,ny,nz);
    out.data[i*4]=(nx/l*.5+.5)*255;out.data[i*4+1]=(ny/l*.5+.5)*255;out.data[i*4+2]=(nz/l*.5+.5)*255;out.data[i*4+3]=255;
    const gl=H[i]<.1;rd.data[i*4]=rd.data[i*4+1]=rd.data[i*4+2]=gl?28:H[i]<.25?140:235;rd.data[i*4+3]=255}
   g.putImageData(out,0,0);rx.putImageData(rd,0,0);const mk=cv=>{const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=lowQ?2:8;return t};
-  const N=mk(c),Rm=mk(rg);scene.traverse(o=>{if(!o.isMesh)return;for(const m of(Array.isArray(o.material)?o.material:[o.material])){if(!m||m.map!==TX.fac||!m.isMeshStandardMaterial)continue;m.normalMap=N;m.normalScale.set(1,1);m.roughnessMap=Rm;m.roughness=1;m.needsUpdate=true}});window.__FACN=1}
+  const N=mk(c),Rm=mk(rg);scene.traverse(o=>{if(!o.isMesh)return;for(const m of(Array.isArray(o.material)?o.material:[o.material])){if(!m||m.map!==(v2?TX.fac2:TX.fac)||!m.isMeshStandardMaterial)continue;m.normalMap=N;m.normalScale.set(1,1);m.roughnessMap=Rm;m.roughness=1;m.needsUpdate=true}});window.__FACN=(window.__FACN||0)+1}
  const applyPBR=(maps,n,r,ns)=>{scene.traverse(o=>{if(!o.isMesh)return;for(const m of(Array.isArray(o.material)?o.material:[o.material])){if(!m||!maps.includes(m.map)||!m.isMeshStandardMaterial)continue;if(n){m.normalMap=n;m.normalScale.set(ns,ns)}if(r){m.roughnessMap=r;m.roughness=1}m.needsUpdate=true}})};
  for(const[k,r]of Object.entries(PHT)){const t=TX[k];if(!t)continue;const im=new Image();im.onload=()=>{t.image=im;t.repeat.set(r,r);t.needsUpdate=true;(window.__PHT=window.__PHT||[]).push(k+':'+im.naturalWidth);
   let N=null,R=null,c=0;const done=()=>{if(++c===2)applyPBR([t],N,R,k==='asph'?.6:1)};ldT('tex/'+k+'_n.jpg',r,x=>{N=x;done()});ldT('tex/'+k+'_r.jpg',r,x=>{R=x;done()})};im.src='tex/'+k+'.jpg'}
  // vakolat-domborzat a homlokzatokra (a színt továbbra is a homlokzat-textúra adja)
- let PN=null,PR=null,pc=0;const pd=()=>{if(++pc===2){applyPBR([TX.shop,TX.chw,TX.flat],PN,null,.55);facPBR(PN);window.__PHT=(window.__PHT||[]).concat('plas')}};ldT('tex/plas_n.jpg',1,x=>{PN=x;pd()});ldT('tex/plas_r.jpg',1,x=>{PR=x;pd()})}
+ let PN=null,PR=null,pc=0;const pd=()=>{if(++pc===2){applyPBR([TX.shop,TX.chw,TX.flat],PN,null,.55);facPBR(PN);facPBR(PN,1);window.__PHT=(window.__PHT||[]).concat('plas')}};ldT('tex/plas_n.jpg',1,x=>{PN=x;pd()});ldT('tex/plas_r.jpg',1,x=>{PR=x;pd()})}
 mergeStatic();ADDST=false;
 // ---- teljesítmény: a nagy, egész városra kiterjedő összevont hálókat 256 m-es csempékre bontjuk, így a kamera és az árnyék csak a látható darabokat rajzolja ----
 function tileScene(TS){let n0=0,n1=0;const add=[],rm=[];
@@ -2288,7 +2303,7 @@ function updEnv(dt){if(running&&!mapOpen){ENV.tod=(ENV.tod+dt/180)%24;ENV.wT-=dt
  hemi.intensity=(.32+day*(1.0+ck*.3))*(scene.environment?.62:1);scene.environmentIntensity=.08+day*.5*(1-ck*.4);hemi.color.copy(lerpC(C('#5a6a99'),C('#dfeaff'),day));hemi.groundColor.copy(lerpC(C('#1d1a22'),C('#8b7f6a'),day));
  R3.toneMappingExposure=1.05+night*.35;
  // fények
- const lit=clamp((night-.35)*2.5+ENV.rain*.3*night,0,1);winM.emissiveIntensity=lit*1.1;shopM.emissiveIntensity=lit*1.4;lampM.emissiveIntensity=.1+lit*4;poolM.opacity=lit*.35;
+ const lit=clamp((night-.35)*2.5+ENV.rain*.3*night,0,1);winM.emissiveIntensity=lit*1.1;if(window.__WM2)__WM2.emissiveIntensity=lit*1.1;shopM.emissiveIntensity=lit*1.4;lampM.emissiveIntensity=.1+lit*4;poolM.opacity=lit*.35;
  headM.emissiveIntensity=.6+lit*3;tailM.emissiveIntensity=.3+lit*1.5;
  // vizes út
  roadM.roughness=.85-ENV.wet*.6;roadM.metalness=ENV.wet*.25;roadM.color.setScalar(1-ENV.wet*.35);gripMul=1-ENV.wet*.28;

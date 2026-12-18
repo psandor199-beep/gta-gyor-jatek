@@ -1084,7 +1084,7 @@ const DKR=(()=>{const A=[3252,1084],B=[3206,1092],l=Math.hypot(B[0]-A[0],B[1]-A[
   flat(gP,[fl],h,20,pc,true);for(let i=0;i+1<c.length;i++){const[x0,y0]=c[i],[x1,y1]=c[i+1];gP.quad([x0,h-4,y0],[x1,h-4,y1],[x1,h,y1],[x0,h,y0],[0,0],[1,0],[1,.2],[0,.2],new T.Color('#8d8880'))}}
  gB.mesh(MAT({map:TX.cob,vertexColors:true}),1);gRl.mesh(MAT({vertexColors:true,metalness:.3,roughness:.6}),1);gP.mesh(MAT({map:TX.flat,vertexColors:true,side:T.DoubleSide}),1)}
 // ---- water ----
-{const gb=new GB();for(const rings of OSM.WATER)flat(gb,rings.map(sc),WATERY,60,undefined,true);const m=gb.mesh(MAT({map:TX.water,color:'#b4d4de',roughness:.15,metalness:.1}),0,1);TX.water.userData.m=m}
+{const gb=new GB();for(const rings of OSM.WATER)flat(gb,rings.map(sc),WATERY,60,undefined,true);const m=gb.mesh(MAT({map:TX.water,color:'#b4d4de',roughness:.15,metalness:.1}),0,1);TX.water.userData.m=m;TX.water.userData.geo=m.geometry.clone()}
 // ---- areas ----
 {const G1=new GB(),G2=new GB(),G3=new GB(),G4=new GB();
  for(const a of areas){const k=AREACOL[a.k];if(a.k==='bridge')continue;if(!k)continue;
@@ -2203,7 +2203,20 @@ window.__COMP=null;
 function mkComp(){const P=window.POST;if(!P)return null;try{const rt=new T.WebGLRenderTarget(VW*DPR,VH*DPR,{type:T.HalfFloatType,samples:4});const c=new P.EffectComposer(R3,rt);c.addPass(new P.RenderPass(scene,camera));
  const ao=new P.GTAOPass(scene,camera,VW,VH);ao.updateGtaoMaterial({radius:32,distanceExponent:2,thickness:16,scale:2.5,samples:16,distanceFallOff:1});ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});ao.blendIntensity=1;c.addPass(ao);c.__ao=ao;
  c.addPass(new P.OutputPass());c.setPixelRatio(DPR);c.setSize(VW,VH);return c}catch(e){console.warn('GTAO',e);return null}}
-function RENDER(){if(QI===2){if(!window.__COMP)window.__COMP=mkComp();if(window.__COMP){__COMP.render();return}}R3.render(scene,camera)}
+// ---- víz (2026-12-18): Magas minőségen valódi tükröződő vízfelszín (three.js Water: tükörkép + hullámzó normál + napcsillogás), alacsonyabb szinten a régi
+const WATERU=(()=>{let wm=null,FR=0,olds=null,last=performance.now();
+ const nt=(()=>{const S=256,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),d=g.createImageData(S,S);let sd=7;const R=()=>(sd=(sd*16807)%2147483647)/2147483647;
+  const W=[];for(let i=0;i<26;i++){const kx=Math.round((R()-.5)*18),ky=Math.round((R()-.5)*18);if(!kx&&!ky)continue;const k=Math.hypot(kx,ky);W.push([kx,ky,R()*6.283,1/Math.pow(k,1.2)])}
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){let dx=0,dy=0;for(const[kx,ky,ph,a]of W){const t=6.283*(kx*x+ky*y)/S+ph,cs=Math.cos(t)*a*6.283/S;dx+=cs*kx;dy+=cs*ky}
+   const nx=-dx*2.2,ny=-dy*2.2,l=Math.hypot(nx,ny,1),i=(y*S+x)*4;d.data[i]=(nx/l*.5+.5)*255;d.data[i+1]=(ny/l*.5+.5)*255;d.data[i+2]=(1/l*.5+.5)*255;d.data[i+3]=255}
+  g.putImageData(d,0,0);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t})();
+ function mk(){const g0=TX.water.userData.geo;if(!g0||!window.POST||!POST.Water)return null;const geo=g0.clone();geo.rotateX(Math.PI/2);
+  const w=new POST.Water(geo,{textureWidth:1024,textureHeight:1024,waterNormals:nt,sunDirection:SUNV.clone(),sunColor:0xfff1dc,waterColor:0x3a5446,distortionScale:1.6,fog:!!scene.fog,alpha:1});
+  w.rotation.x=-Math.PI/2;w.material.uniforms.size.value=1.4;w.material.fragmentShader=w.material.fragmentShader.replace('float rf0 = 0.3;','float rf0 = 0.04;').replace('( vec3( 0.1 ) + reflectionSample * 0.9 + reflectionSample * specularLight )','( reflectionSample * 0.8 + reflectionSample * specularLight * .6 )').replace('* waterColor;','* waterColor + waterColor * 0.35;');const ob=w.onBeforeRender;w.onBeforeRender=function(r,s,c){if(this._f===FR)return;this._f=FR;ob.call(this,r,s,c)};w.receiveShadow=true;w.frustumCulled=false;scene.add(w);window.__WATER=w;return w}
+ return()=>{FR++;const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;const on=QI===2;if(on&&!wm)wm=mk();
+  if(!olds){olds=[];scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.map===TX.water)olds.push(o)})}for(const o of olds)o.visible=!(on&&wm);
+  if(wm){wm.visible=on;if(on){const u=wm.material.uniforms;u.time.value+=dt*.5;u.sunDirection.value.copy(SUNV)}}}})();
+function RENDER(){WATERU();if(QI===2){if(!window.__COMP)window.__COMP=mkComp();if(window.__COMP){__COMP.render();return}}R3.render(scene,camera)}
 window.RENDER=RENDER;
 let qb=null;{qb=document.createElement('div');qb.style.cssText='position:fixed;z-index:4;right:8px;bottom:'+(touch?'190px':'8px')+';background:#222c;color:#fff;font:700 12px system-ui,sans-serif;padding:6px 10px;border-radius:14px;border:1px solid #fff6;cursor:pointer;user-select:none';
  qb.title='Grafikai minőség (Q)';qb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();QAUTO=false;setQ((QI+2)%3);try{localStorage.setItem('gyorQ',QI)}catch(_){}say('Minőség: '+QL[QI],1.2)});document.body.appendChild(qb)}

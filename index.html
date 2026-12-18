@@ -1449,6 +1449,13 @@ for(const r of OX.roofs){if(r.x<0||r.y<0||r.x>W||r.y>H)continue;const b=blds.fin
      gR.quad([a.x,h,a.y],[q.x,h,q.y],[B.x,h+rh,B.y],[A.x,h+rh,A.y],[0,0],[L,0],[L,1.6],[0,1.6],rc);
      if(b.rl&&!b.pow&&L*20>6*M&&rh>=3.6*M)dormers(a,q,A,B,h,rh,fc,rc)}
     const top=[];for(const p of r.out)top.push(p.x,p.y);top.push(r.out[0].x,r.out[0].y);flat(gR,[top],h+rh,20,rc,true);done=true;b.rh=rh}}
+  // kémények a tetőn (légifotók: a belvárosi cseréptetőkön soronként 1–3 téglakémény), a gerinc mentén, koordináta-hash szerint
+  if(done&&b.rh&&!b.pow&&!b.flat){const R2=(k)=>{const v=Math.sin(c[0]*12.9898+c[1]*78.233+k*37.719)*43758.5453;return v-Math.floor(v)};const ro=inset(c,Math.min(4*M,Math.min(b.bb[2]-b.bb[0],b.bb[3]-b.bb[1])*.3));
+   if(ro&&ro.out.length>=2){const O=ro.out;let per=0;for(let i=0;i<O.length;i++){const a=O[i],q=O[(i+1)%O.length];per+=Math.hypot(q.x-a.x,q.y-a.y)}const nC=Math.min(4,Math.max(R2(1)<.35?0:1,Math.round(per/(28*M)*(.6+R2(2)))));
+    const cc=R2(3)<.55?new T.Color('#8c4b3c'):fc.clone().multiplyScalar(.92),cap=new T.Color('#6e6a64'),zt=h+b.rh,box=(x,y,z0,z1,sx,sy,col)=>{const A=[x-sx,y-sy],B=[x+sx,y-sy],C2=[x+sx,y+sy],D=[x-sx,y+sy];
+     for(const[p,q]of[[A,B],[B,C2],[C2,D],[D,A]])gR.quad([p[0],z0,p[1]],[q[0],z0,q[1]],[q[0],z1,q[1]],[p[0],z1,p[1]],[0,0],[.05,0],[.05,.05],[0,.05],col);gR.quad([A[0],z1,A[1]],[D[0],z1,D[1]],[C2[0],z1,C2[1]],[B[0],z1,B[1]],[0,0],[0,.05],[.05,.05],[.05,0],col)};
+    for(let k=0;k<nC;k++){let t=(k+.5+(R2(10+k)-.5)*.6)/nC*per,i=0;for(;i<O.length;i++){const a=O[i],q=O[(i+1)%O.length],l=Math.hypot(q.x-a.x,q.y-a.y);if(t<=l){const f=t/(l||1),x=a.x+(q.x-a.x)*f,y=a.y+(q.y-a.y)*f;
+       box(x,y,zt-3,zt+5.5,1.3,2.4,cc);box(x,y,zt+5.5,zt+6.2,1.7,2.8,cap);break}t-=l}}}}
   for(let k=uw0;k<gW.u.length;k+=2){gW.u[k]+=ou;gW.u[k+1]+=ov}for(let k=uw20;k<gW2.u.length;k+=2){gW2.u[k]+=ou;gW2.u[k+1]+=ov}b.pW20=pW20;b.pP0=pP0;b.pV0=pV0;b.pM0=pM0;b.pC0=pC0;b.pW0=pW0;b.pS0=pS0;b.pR0=pR0;b.pF0=pF0;for(let k=us0;k<gS.u.length;k+=2){gS.u[k]+=ou}
   if(!done){flat(gF,[c],h,30,rc,true);
    // párkány a lapos tető szélén

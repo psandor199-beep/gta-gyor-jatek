@@ -556,7 +556,7 @@ const scene=new T.Scene();
 const FOGC=new T.Color('#cfdbe3');scene.fog=new T.Fog(FOGC,500,2600);
 const camera=new T.PerspectiveCamera(62,1,1,4000);window.__R3D={scene,camera,T};
 cam.yaw=-Math.PI/2;cam.mode=0;cam.drag=0;cam.dragT=0;cam.h=0;
-function resize(){DPR=Math.min(window.__QDPR||(lowQ?1.5:2),devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;R3.setPixelRatio(DPR);R3.setSize(VW,VH,false);camera.aspect=VW/VH;camera.updateProjectionMatrix()}
+function resize(){DPR=Math.min(window.__QDPR||(lowQ?1.5:2),devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;R3.setPixelRatio(DPR);R3.setSize(VW,VH,false);if(window.__COMP){__COMP.setPixelRatio(DPR);__COMP.setSize(VW,VH)}camera.aspect=VW/VH;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
 // ---- sky dome ----
@@ -2048,9 +2048,19 @@ window.__TILE=tileScene(1024);window.__scene=scene;
 // ---- minőségszintek (telefon): alacsony = nincs árnyék, kisebb felbontás és látótáv; közepes; magas ----
 const QL=['Alacsony','Közepes','Magas'];let QI=(()=>{try{const v=localStorage.getItem('gyorQ');if(v!==null)return+v}catch(e){}return lowQ?1:2})(),QAUTO=(()=>{try{return localStorage.getItem('gyorQ')===null}catch(e){return true}})();
 function setQ(i){QI=clamp(i,0,2);const dpr=devicePixelRatio||1;window.__QDPR=[1,1.25,lowQ?1.5:2][QI];DPR=Math.min(window.__QDPR,dpr);R3.setPixelRatio(DPR);R3.setSize(VW,VH,false);
- R3.shadowMap.enabled=QI>0;R3.shadowMap.type=QI>1?T.PCFSoftShadowMap:T.PCFShadowMap;sun.castShadow=QI>0;const sd=QI>1&&!lowQ?2048:1024;if(sun.shadow.mapSize.x!==sd){sun.shadow.mapSize.set(sd,sd);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
- camera.far=[1500,2600,4000][QI];camera.updateProjectionMatrix();scene.userData.sky.scale.setScalar(camera.far*.85/3500);scene.traverse(o=>{if(o.material&&!Array.isArray(o.material))o.material.needsUpdate=true});if(qb)qb.textContent='⚙️ '+QL[QI]}
+ R3.shadowMap.enabled=QI>0;R3.shadowMap.type=QI>1?T.PCFSoftShadowMap:T.PCFShadowMap;sun.castShadow=QI>0;const sd=QI>1&&!lowQ?4096:1024;if(sun.shadow.mapSize.x!==sd){sun.shadow.mapSize.set(sd,sd);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+ if(window.__COMP){__COMP.setPixelRatio(DPR);__COMP.setSize(VW,VH)}scene.environment=QI>0?ENVT:null;camera.far=[1500,2600,4000][QI];camera.updateProjectionMatrix();scene.userData.sky.scale.setScalar(camera.far*.85/3500);scene.traverse(o=>{if(o.material&&!Array.isArray(o.material))o.material.needsUpdate=true});if(qb)qb.textContent='⚙️ '+QL[QI]}
 const QFAR=[1400,2400,1e9];
+// ---- égbolt-fény (környezeti térkép az égbolt-shaderből) + GTAO árnyékolás a sarkokban (Magas minőség) ----
+let ENVT=null,envAge=99;const envSc=new T.Scene(),envPM=new T.PMREMGenerator(R3);{const sk=scene.userData.sky,m=new T.Mesh(sk.geometry,sk.material);m.scale.setScalar(.2);envSc.add(m)}
+function updEnvMap(dt){envAge+=dt;if(envAge<6&&ENVT)return;envAge=0;const old=ENVT&&ENVT.__rt;const rt=envPM.fromScene(envSc,0,.1,100);ENVT=rt.texture;ENVT.__rt=rt;if(QI>0)scene.environment=ENVT;if(old)old.dispose()}
+updEnvMap(0);scene.environment=QI>0?ENVT:null;
+window.__COMP=null;
+function mkComp(){const P=window.POST;if(!P)return null;try{const rt=new T.WebGLRenderTarget(VW*DPR,VH*DPR,{type:T.HalfFloatType,samples:4});const c=new P.EffectComposer(R3,rt);c.addPass(new P.RenderPass(scene,camera));
+ const ao=new P.GTAOPass(scene,camera,VW,VH);ao.updateGtaoMaterial({radius:32,distanceExponent:2,thickness:16,scale:2.5,samples:16,distanceFallOff:1});ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});ao.blendIntensity=1;c.addPass(ao);c.__ao=ao;
+ c.addPass(new P.OutputPass());c.setPixelRatio(DPR);c.setSize(VW,VH);return c}catch(e){console.warn('GTAO',e);return null}}
+function RENDER(){if(QI===2){if(!window.__COMP)window.__COMP=mkComp();if(window.__COMP){__COMP.render();return}}R3.render(scene,camera)}
+window.RENDER=RENDER;
 let qb=null;{qb=document.createElement('div');qb.style.cssText='position:fixed;z-index:4;right:8px;bottom:'+(touch?'190px':'8px')+';background:#222c;color:#fff;font:700 12px system-ui,sans-serif;padding:6px 10px;border-radius:14px;border:1px solid #fff6;cursor:pointer;user-select:none';
  qb.title='Grafikai minőség (Q)';qb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();QAUTO=false;setQ((QI+2)%3);try{localStorage.setItem('gyorQ',QI)}catch(_){}say('Minőség: '+QL[QI],1.2)});document.body.appendChild(qb)}
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='q'&&qb)qb.dispatchEvent(new PointerEvent('pointerdown'))});
@@ -2106,7 +2116,7 @@ function updEnv(dt){if(running&&!mapOpen){ENV.tod=(ENV.tod+dt/180)%24;ENV.wT-=dt
  // nap / hold
  const az=(t-6)/12*Math.PI;SUNV.set(-Math.cos(az)*.8,Math.max(.12,Math.abs(el)),.45).normalize();
  const sunI=day*(1-ck*.75);sun.intensity=el>0?2.8*sunI:.35;sun.color.copy(el>0?lerpC(C('#fff1dc'),C('#ffb070'),setK):C('#9db4ff'));
- hemi.intensity=.32+day*(1.0+ck*.3);hemi.color.copy(lerpC(C('#5a6a99'),C('#dfeaff'),day));hemi.groundColor.copy(lerpC(C('#1d1a22'),C('#8b7f6a'),day));
+ hemi.intensity=(.32+day*(1.0+ck*.3))*(scene.environment?.62:1);scene.environmentIntensity=.08+day*.5*(1-ck*.4);hemi.color.copy(lerpC(C('#5a6a99'),C('#dfeaff'),day));hemi.groundColor.copy(lerpC(C('#1d1a22'),C('#8b7f6a'),day));
  R3.toneMappingExposure=1.05+night*.35;
  // fények
  const lit=clamp((night-.35)*2.5+ENV.rain*.3*night,0,1);winM.emissiveIntensity=lit*1.1;shopM.emissiveIntensity=lit*1.4;lampM.emissiveIntensity=.1+lit*4;poolM.opacity=lit*.35;
@@ -2197,12 +2207,12 @@ TX.water.offset.set(0,0);
 let last=performance.now(),running=false;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  if(running&&!mapOpen){update(dt/2);update(dt/2)}
- if(mapOpen)renderMap();else{syncCars();syncPeds();syncFx();syncSmoke(dt);syncHeli(dt);updCam(dt);updEnv(dt);TX.water.offset.x+=dt*.012;TX.water.offset.y+=dt*.004;window.__GT&&__GT.tick();qTick();R3.render(scene,camera);renderHUD();hudCar();hudEnv()}
+ if(mapOpen)renderMap();else{syncCars();syncPeds();syncFx();syncSmoke(dt);syncHeli(dt);updCam(dt);updEnv(dt);TX.water.offset.x+=dt*.012;TX.water.offset.y+=dt*.004;window.__GT&&__GT.tick();qTick();updEnvMap(dt);RENDER();renderHUD();hudCar();hudEnv()}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 document.getElementById('go').addEventListener('click',()=>{document.getElementById('start').style.display='none';running=true;last=performance.now();
  try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){AC=null}say('Széchenyi tér – szállj be egy autóba!',3)});
-window.__dbg={blds,roads,lay,BH,cell,RWALL,walls,TH,GW,CS,hT,hAt,bridges,ENV,addHeat,P,cars,peds,cam,locName,W,H,camera,scene,R3,update,updCam,syncCars,syncPeds,syncFx,renderHUD,setRun:v=>running=v,frameOnce:dt=>{syncCars();syncPeds();syncFx();updCam(dt);R3.render(scene,camera);renderHUD()}};
+window.__dbg={blds,roads,lay,BH,cell,RWALL,walls,TH,GW,CS,hT,hAt,bridges,ENV,addHeat,P,cars,peds,cam,locName,W,H,camera,scene,R3,update,updCam,syncCars,syncPeds,syncFx,renderHUD,setRun:v=>running=v,frameOnce:dt=>{syncCars();syncPeds();syncFx();updCam(dt);RENDER();renderHUD()}};
 document.getElementById('load').style.display='none';
 }
 </script>

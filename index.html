@@ -673,14 +673,14 @@ function flat(gb,rings,h,us,col,abs){const outer=ringPts(rings[0]);if(outer.leng
   if((b.y-a.y)*(c.x-a.x)-(b.x-a.x)*(c.y-a.y)<0){const t2=b;b=c;c=t2}
   if(abs)gb.tri([a.x,h,a.y],[b.x,h,b.y],[c.x,h,c.y],[a.x/us,a.y/us],[b.x/us,b.y/us],[c.x/us,c.y/us],col);else dTri(gb,a,b,c,h,us,col,0)}}
 // vonal szalag (utak) kerek csatlakozással
-var RIBEDGE=false;function ribbon(gb,c,w,h,us,caps=true){const hw=w/2;
+var RIBEDGE=false;function ribbon(gb,c,w,h,us,caps=true){const hw=w/2;/* gyalogút (RIBEDGE): 3x3-as (±6) átlagolt terep, különben a rézsűn a cellánkénti lépcső fűrészfogat rajzolt */const H2=RIBEDGE?(x,y)=>{let a=0;for(const ox of[-6,0,6])for(const oy of[-6,0,6])a+=HS(x+ox,y+oy);return a/9}:HS;
  for(let i=0;i+3<c.length;i+=2){const x0=c[i],y0=c[i+1],x1=c[i+2],y1=c[i+3],dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy);if(l<.01)continue;const nx=-dy/l*hw,ny=dx/l*hw;
-  let n=1;if(l>8){const hs=[];for(let k=0;k<=8;k++)hs.push(HS(x0+dx*k/8,y0+dy*k/8));if(Math.max(...hs)-Math.min(...hs)>.2)n=Math.ceil(l/8)}
-  for(let k=0;k<n;k++){const ax=x0+dx*k/n,ay=y0+dy*k/n,bx=x0+dx*(k+1)/n,by=y0+dy*(k+1)/n,ha=HS(ax,ay)+h,hb=HS(bx,by)+h;
-   const A=[ax+nx,ha,ay+ny],B=[bx+nx,hb,by+ny],C=[bx-nx,hb,by-ny],D=[ax-nx,ha,ay-ny];if(RIBEDGE)for(const v of[A,B,C,D])v[1]=Math.max(v[1]-1.5,HS(v[0],v[2])+h);// gyalogút rézsűn: a szélek is a terepre simulnak
+  let n=1;if(l>8){const hs=[];for(let k=0;k<=8;k++)hs.push(H2(x0+dx*k/8,y0+dy*k/8));if(Math.max(...hs)-Math.min(...hs)>.2)n=Math.ceil(l/8)}
+  for(let k=0;k<n;k++){const ax=x0+dx*k/n,ay=y0+dy*k/n,bx=x0+dx*(k+1)/n,by=y0+dy*(k+1)/n,ha=H2(ax,ay)+h,hb=H2(bx,by)+h;
+   const A=[ax+nx,ha,ay+ny],B=[bx+nx,hb,by+ny],C=[bx-nx,hb,by-ny],D=[ax-nx,ha,ay-ny];if(RIBEDGE)for(const v of[A,B,C,D])v[1]=Math.max(v[1]-1.5,H2(v[0],v[2])+h);// gyalogút rézsűn: a szélek is a terepre simulnak
    gb.quad(A,B,C,D,[A[0]/us,A[2]/us],[B[0]/us,B[2]/us],[C[0]/us,C[2]/us],[D[0]/us,D[2]/us])}}
- if(caps)for(let i=0;i<c.length;i+=2){const x=c[i],y=c[i+1],N=10,hh=HS(x,y)+h-.02;for(let k=0;k<N;k++){const a0=k/N*6.2832,a1=(k+1)/N*6.2832;
-  const qx2=x+Math.cos(a1)*hw,qy2=y+Math.sin(a1)*hw,qx3=x+Math.cos(a0)*hw,qy3=y+Math.sin(a0)*hw,P1=[x,hh,y],P2=[qx2,HS(qx2,qy2)+h-.02,qy2],P3=[qx3,HS(qx3,qy3)+h-.02,qy3];gb.tri(P1,P2,P3,[x/us,y/us],[P2[0]/us,P2[2]/us],[P3[0]/us,P3[2]/us])}}}
+ if(caps)for(let i=0;i<c.length;i+=2){const x=c[i],y=c[i+1],N=10,hh=H2(x,y)+h-.02;for(let k=0;k<N;k++){const a0=k/N*6.2832,a1=(k+1)/N*6.2832;
+  const qx2=x+Math.cos(a1)*hw,qy2=y+Math.sin(a1)*hw,qx3=x+Math.cos(a0)*hw,qy3=y+Math.sin(a0)*hw,P1=[x,hh,y],P2=[qx2,H2(qx2,qy2)+h-.02,qy2],P3=[qx3,H2(qx3,qy3)+h-.02,qy3];gb.tri(P1,P2,P3,[x/us,y/us],[P2[0]/us,P2[2]/us],[P3[0]/us,P3[2]/us])}}}
 // ================= DOMBORZAT =================
 // TH: terep magasság cellánként (egység, 4=1 m). Források alapján: belváros-terasz ~118 m tszf., a Duna 0-pontja fölött 8–12 m; Káptalandomb ~125 m (+7 m). Vízfelszín közepes vízállásnál -7 m (-28), meder -44, rakpart -4,5 m (-18).
 const TH=new Float32Array(GW*GH),BH=new Float32Array(GW*GH).fill(NaN),WATERY=-28,BED=-44;
@@ -1010,6 +1010,11 @@ for(const[x0,x1,y0,y1]of[[2736,2800,950,1040],[3040,3124,828,884]])for(let it=0;
 const DKR=(()=>{const A=[3252,1084],B=[3206,1092],l=Math.hypot(B[0]-A[0],B[1]-A[1]),ux=(B[0]-A[0])/l,uy=(B[1]-A[1])/l,hA=hT(A[0],A[1]),D=14,W=9;
  for(let y=Math.floor(1060/CS);y<=Math.floor(1115/CS);y++)for(let x=Math.floor(3195/CS);x<=Math.floor(3262/CS);x++){const cx=(x+.5)*CS,cy=(y+.5)*CS,t=(cx-A[0])*ux+(cy-A[1])*uy,d=Math.abs((cx-A[0])*(-uy)+(cy-A[1])*ux);if(t<4||t>l||d>W)continue;const i=y*GW+x;if(grid[i])continue;TH[i]=Math.min(TH[i],hA-D*clamp((t-4)/(l-10),0,1))}
  return{A,B,l,ux,uy,hA,D,W}})();
+// Rába-parti alsó sétány (Wennes Jenő sétány, 2026-12-18 körséta): a nyers terep -15 és -28 között ugrált, a járda szélén fűrészfog lett. Sima hosszprofil (±60 egységes mozgóátlag, min. WATERY+4), a sétány sávja erre áll, a part felőli 28 egység lineáris rézsű.
+{const RW=roads.find(r=>r.n==='Wennes Jenő sétány');if(RW){const c=RW.c,P=[];for(let i=0;i+3<c.length;i+=2){const ax=c[i],ay=c[i+1],bx=c[i+2],by=c[i+3],l=Math.hypot(bx-ax,by-ay);for(let t=0;t<l;t+=4)P.push([ax+(bx-ax)*t/l,ay+(by-ay)*t/l])}P.push([c[c.length-2],c[c.length-1]]);
+ const raw=P.map(([x,y])=>hT(x,y)),Z=raw.map((_,i)=>{let a=0,n=0;for(let k=-15;k<=15;k++){const v=raw[i+k];if(v!==undefined){a+=v;n++}}return Math.max(WATERY+4,a/n)});const hw=4.8,F=hw+4,R=28;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of P){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}
+ const TH1=TH.slice();for(let gy=Math.max(1,Math.floor((y0-F-R)/CS));gy<=Math.min(GH-2,Math.floor((y1+F+R)/CS));gy++)for(let gx=Math.max(1,Math.floor((x0-F-R)/CS));gx<=Math.min(GW-2,Math.floor((x1+F+R)/CS));gx++){const i=gy*GW+gx;if(WM[i]||grid[i]||BH[i]===BH[i])continue;const cx=(gx+.5)*CS,cy=(gy+.5)*CS;let bd=1e9,bk=0;for(let k=0;k<P.length;k+=2){const d=(P[k][0]-cx)**2+(P[k][1]-cy)**2;if(d<bd){bd=d;bk=k}}bd=Math.sqrt(bd);if(bd>F+R)continue;const z=Z[bk];
+  if(bd<=F)TH[i]=z;else if(TH1[i]>z&&surf[i]!==1){const t=(bd-F)/R;TH[i]=Math.min(TH1[i],z+(TH1[i]-z)*t)}}}}
 // végső tüske/gödör-szűrő (2026-12-18, egész térkép): ahol egy cella >75 cm-rel tér el a 8 szomszéd mediánjától (és legalább 5 szomszéd szabad terep), a mediánra áll. Éles szintváltásokat (támfal, rakpart) nem bánt, mert ott a medián az egyik oldallal egyezik.
 {const ok=i=>!grid[i]&&!WM[i]&&BH[i]!==BH[i]&&!UPM[i];const skip=(x,y)=>(x>1850&&x<1960&&y>2290&&y<2430)||(x>2580&&x<2780&&y>930&&y<1100);let nf=0;
  for(let it=0;it<3;it++){const T0=TH.slice();for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){const i=y*GW+x;if(!ok(i))continue;const px=(x+.5)*CS,py=(y+.5)*CS;if(skip(px,py))continue;const v=[];
@@ -1021,6 +1026,8 @@ const DKR=(()=>{const A=[3252,1084],B=[3206,1092],l=Math.hypot(B[0]-A[0],B[1]-A[
   const g=UPM[cell(x,y)]||UPM[cell(x+8,y)]||UPM[cell(x-8,y)]||UPM[cell(x,y+8)]||UPM[cell(x,y-8)]?0:clamp((-h-1)/5,0,1),m=clamp((-h-WATERY*-1+4)/6,0,1);tc.copy(cP).lerp(cG,g).lerp(cM,m);col[k*3]=tc.r;col[k*3+1]=tc.g;col[k*3+2]=tc.b;
   // meredek, nem burkolt terep (rézsű, töltés) és a 12 egységes környezete is füves
   let sl=0;const cs0=cell(x,y);if(surf[cs0]!==1&&surf[cs0]!==2&&!grid[cs0])for(const[ox,oy]of[[0,0],[12,0],[-12,0],[0,12],[0,-12]]){const gx=Math.abs(hT(x+ox+6,y+oy)-hT(x+ox-6,y+oy)),gy=Math.abs(hT(x+ox,y+oy+6)-hT(x+ox,y+oy-6));sl=Math.max(sl,clamp((Math.max(gx,gy)-2.6)/2,0,1))}
+  // vízpart (2026-12-18 körséta): a víz 32 egységes környezete burkolatlan terep = fű/iszap, ne kőburkolat (fűrészfogas burkolt part volt a Rábánál)
+  if(surf[cs0]!==1&&surf[cs0]!==2&&!grid[cs0]&&!WM[cs0]){let wn=0;for(const[ox,oy,v]of[[16,0,1],[-16,0,1],[0,16,1],[0,-16,1],[32,0,.7],[-32,0,.7],[0,32,.7],[0,-32,.7]])if(WM[cell(x+ox,y+oy)]===1)wn=Math.max(wn,v);sl=Math.max(sl,wn)}
   if(sl>0){tc.copy(cG);col[k*3]=col[k*3]*(1-sl)+tc.r*sl;col[k*3+1]=col[k*3+1]*(1-sl)+tc.g*sl;col[k*3+2]=col[k*3+2]*(1-sl)+tc.b*sl}gmx[k]=Math.max(g,m,sl)}
  // csempés egyszerűsítés: sík 8x8-as csempe = 2 háromszög, egyébként teljes felbontás (mobilon is gyors marad)
  const TS=8;for(let tj=0;tj<ny-1;tj+=TS)for(let ti=0;ti<nx-1;ti+=TS){const j1=Math.min(ny-1,tj+TS),i1=Math.min(nx-1,ti+TS);let lo=1e9,hi=-1e9;

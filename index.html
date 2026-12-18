@@ -129,11 +129,13 @@ for(const a of OSM.A){const c=sc(a[2]);const o={k:a[0],n:a[1],c,bb:bbox(c),p:mkP
  if(a[0]==='square'||a[0]==='ahw:pedestrian')plazasA.push(o);else areas.push(o)}
 const ROOF=['#b5553a','#c4683f','#a64b35','#9c4a33','#b86444','#8e4a3a','#c97a4e','#a85d48'];
 const FAC=['#e8c27a','#f0dcb0','#e6b36a','#f2e6cf','#d9a65c','#ead1a0','#e9d7b8'];
+// Street View-n megszámolt emeletek (Google Map Tiles API, 2026-12-18), kulcs: az OSM-körvonal első pontja
+const SVLV={"1051,1396":2,"1549,1142":3,"1233,1425":3,"1173,1203":2,"1598,1041":3,"1186,683":2,"1414,949":3,"1517,1570":2,"1259,1124":3,"1597,652":3,"1536,868":2,"1131,1077":3,"1771,927":3,"1471,1360":4,"997,883":2,"1304,1201":1,"1172,1137":2,"1270,734":3,"1182,830":1};
 for(const b of OSM.B){const c=sc(b[4]);const ar=area(c)/16;const pow=b[2].includes('pow')||['church','cathedral','chapel','basilica','synagogue'].includes(b[1]);
  const flat=!pow&&(b[0]==='Árkád Győr'||b[0]==='Győri Nemzeti Színház'||(ar>2500&&!b[0])||['retail','commercial','industrial','garage','garages','parking','supermarket','warehouse'].includes(b[1]));
  const holes=(b[5]||[]).map(sc),p=mkPath(c,1),sg=r=>{let s=0;for(let i=0;i+3<r.length;i+=2)s+=r[i]*r[i+3]-r[i+2]*r[i+1];return s};
  for(let h of holes){if(Math.sign(sg(h))===Math.sign(sg(c))){const r=[];for(let i=h.length-2;i>=0;i-=2)r.push(h[i],h[i+1]);h=r}p.moveTo(h[0],h[1]);for(let i=2;i<h.length;i+=2)p.lineTo(h[i],h[i+1]);p.closePath()}
- blds.push({n:b[0],c,holes,bb:bbox(c),p,pow,lvK:!!b[3],lv:b[3]||(flat?3:2),col:pow?'#7a6f66':flat?pick(['#8f9296','#9a9b97','#85888c','#a3a19a']):ROOF[(rnd()*ROOF.length)|0],fac:pow?'#efe4c8':FAC[(rnd()*FAC.length)|0],flat,ar})}
+ blds.push({n:b[0],c,holes,bb:bbox(c),p,pow,lvK:!!(b[3]||SVLV[b[4][0]+','+b[4][1]]),lv:b[3]||SVLV[b[4][0]+','+b[4][1]]||(flat?3:2),col:pow?'#7a6f66':flat?pick(['#8f9296','#9a9b97','#85888c','#a3a19a']):ROOF[(rnd()*ROOF.length)|0],fac:pow?'#efe4c8':FAC[(rnd()*FAC.length)|0],flat,ar})}
 // hiányzó emeletszám: a szomszédos (60 m-en belüli) ismert magasságú házak súlyozott mediánja – egy tömbön belül a házak jellemzően hasonló magasak
 {const kn=blds.filter(b=>b.lvK&&!b.pow).map(b=>({x:(b.bb[0]+b.bb[2])/2,y:(b.bb[1]+b.bb[3])/2,lv:b.lv}));
  for(const b of blds){if(b.lvK||b.pow)continue;const x=(b.bb[0]+b.bb[2])/2,y=(b.bb[1]+b.bb[3])/2;const ns=[];for(const k of kn){const d=Math.hypot(k.x-x,k.y-y);if(d<240)ns.push([k.lv,1/(30+d)])}

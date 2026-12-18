@@ -1379,10 +1379,10 @@ for(const r of OX.roofs){if(r.x<0||r.y<0||r.x>W||r.y>H)continue;const b=blds.fin
  if(r.h>0&&!LVO[b.n]){b.lv=Math.max(1,Math.round((r.sh&&r.sh!=='f'?r.h*.78:r.h)/3.2));b.lvK=true}
  if(r.col)b.rcol={brown:'#7a4b32',grey:'#808080',gray:'#808080',red:'#a3331e',green:'#4e6b57'}[r.col]||r.col}
 // ---- a térképen túli város (2026-12-18): a környező 1–2 km valódi OSM-házai egyszerűsítve (fal + kontyolt vagy lapos tető) és a folyók folytatása, hogy a láthatáron is Győr legyen ----
-{const gw=new GB(),gr=new GB(),gf=new GB(),gwa=new GB(),ggr=new GB(),grd=new GB(),grl=new GB();let nB=0;const hs=(x,y,k)=>{const v=Math.sin(x*12.9898+y*78.233+k*7.13)*43758.5453;return v-Math.floor(v)};
+{const gw=new GB(),gr=new GB(),gf=new GB(),gwa=new GB(),ggr=new GB(),grd=new GB(),grl=new GB(),GP=[];let nB=0;const hs=(x,y,k)=>{const v=Math.sin(x*12.9898+y*78.233+k*7.13)*43758.5453;return v-Math.floor(v)};
  const RC=['#a4503a','#9b4a36','#b0603f','#8f4535','#7d746c','#a85a44'];
  for(const o of OX.outb){const c=[];for(const[x,y]of o.c)c.push(x,y);c.push(o.c[0][0],o.c[0][1]);
-  if(o.w==='W'){flat(gwa,[c],.4,60,undefined,true);continue}if(o.w==='G'){flat(ggr,[c],.25,48,undefined,true);continue}if(o.w==='R'||o.w==='T'){const cc=[];for(const[x,y]of o.c)cc.push(x,y);const H0=HS;HS=()=>0;if(o.w==='R')ribbon(grd,cc,o.rw,.5,60,true);else ribbon(grl,cc,14,.45,8,false);HS=H0;continue}
+  if(o.w==='W'){flat(gwa,[c],.4,60,undefined,true);continue}if(o.w==='G'){flat(ggr,[c],.25,48,undefined,true);GP.push(o.c);continue}if(o.w==='R'||o.w==='T'){const cc=[];for(const[x,y]of o.c)cc.push(x,y);const H0=HS;HS=()=>0;if(o.w==='R')ribbon(grd,cc,o.rw,.5,60,true);else ribbon(grl,cc,14,.45,8,false);HS=H0;continue}
   const pts=o.c,n=pts.length;if(n<3)continue;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of pts){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}const md=Math.min(x1-x0,y1-y0);if(md<6)continue;
   const ind=/ind|war|com|ret|sup|ser|gar|sho|kio|hal/.test(o.ty),house=/hou|det|sem|bun|ter/.test(o.ty);let lv=o.lv||(o.ty==='apa'?4:house?1:ind?2:2);if(o.lv===0&&o.ty==='yes')lv=md>80?3:md>40?2:1;
   const h=o.ht?o.ht*M:lv*3.2*M*(ind&&!o.lv?1.25:1),fc=new T.Color(ind?['#c9c9c4','#bfc2c4','#d3d0c8'][(hs(x0,y0,1)*3)|0]:FACC[(hs(x0,y0,2)*FACC.length)|0]);
@@ -1392,7 +1392,16 @@ for(const r of OX.roofs){if(r.x<0||r.y<0||r.x>W||r.y>H)continue;const b=blds.fin
    const top=[];for(const p of r.out)top.push(p.x,p.y);top.push(r.out[0].x,r.out[0].y);flat(gr,[top],h+rh,20,rc,true)}
   else flat(gf,[c],h,30,new T.Color(ind?'#8e8f8c':'#9a948a'),true);nB++}
  const ms=[gw.mesh(MAT({map:TX.fac,vertexColors:true}),1),gr.mesh(MAT({map:TX.roof,vertexColors:true,roughness:.8}),1),gf.mesh(MAT({map:TX.flat,vertexColors:true}),1)];
- if(gwa.p.length)gwa.mesh(MAT({map:TX.water,color:'#9fbcc4',roughness:.2,metalness:.1}),0);if(ggr.p.length)ggr.mesh(MAT({map:TX.grass}),0);if(grd.p.length)grd.mesh(MAT({map:TX.asph,color:'#8f8f8f'}),0);if(grl.p.length)grl.mesh(MAT({map:TX.cob,color:'#8a8278'}),0);window.__OUTB=nB}
+ if(gwa.p.length)gwa.mesh(MAT({map:TX.water,color:'#9fbcc4',roughness:.2,metalness:.1}),0);if(ggr.p.length)ggr.mesh(MAT({map:TX.grass}),0);if(grd.p.length)grd.mesh(MAT({map:TX.asph,color:'#8f8f8f'}),0);if(grl.p.length)grl.mesh(MAT({map:TX.cob,color:'#8a8278'}),0);
+ // fák a külső zöldterületeken (egyszerű, olcsó koronák; 20 m²-enként nem, ~600 m²-enként egy)
+ {const pip2=(P,x,y)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};const pos=[];
+  for(const P of GP){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[x,y]of P){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}const nT=Math.min(700,((x1-x0)*(y1-y0))/9600|0);
+   for(let i=0,t=0;i<nT&&t<nT*4;t++){const x=x0+hs(t,x0,5)*(x1-x0),y=y0+hs(y0,t,6)*(y1-y0);if(pip2(P,x,y)){pos.push([x,y,10+hs(x,y,7)*10]);i++}}if(pos.length>6000)break}
+  const cr=new T.IcosahedronGeometry(1,1),tk=new T.CylinderGeometry(.12,.16,1,6);const mc=new T.InstancedMesh(cr,MAT({color:'#5d7d3e',roughness:.9,flatShading:true}),pos.length),mt=new T.InstancedMesh(tk,MAT({color:'#5a4a3c'}),pos.length);
+  const M4=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),S3=new T.Vector3(),cl=new T.Color();
+  pos.forEach(([x,y,r],i)=>{M4.compose(V.set(x,r*1.55,y),Q,S3.set(r,r*.9,r));mc.setMatrixAt(i,M4);cl.setHSL(.24+hs(x,y,8)*.06,.35,.3+hs(y,x,9)*.1);mc.setColorAt(i,cl);M4.compose(V.set(x,r*.5,y),Q,S3.set(r,r,r));mt.setMatrixAt(i,M4)});
+  mc.castShadow=mt.castShadow=false;mc.receiveShadow=true;scene.add(mc,mt);window.__OUTT=pos.length}
+ window.__OUTB=nB}
 {const gW2=new GB(),gV=new GB(),gM2=new GB(),gC=new GB(),gW=new GB(),gS=new GB(),gR=new GB(),gF=new GB(),gPl=new GB();const LH=3.2*M,BAY=3.6*M;
 // Dunakapu tér házsora (fotók: bende): sárga, vörös, modern szürke, bézsszürke, narancs, sárga; a Bástya u. sarkán fehér
  const DKH=b=>{const k=Math.round(b.bb[0])+','+Math.round(b.bb[1]);return{'2856,1250':'#efd27a','2860,1276':'#e08a3c','3040,1158':'#c0644a','3110,1118':'#d9653a','3228,1088':'#f1cf68','3194,996':'#f1efe8','2974,1268':'#cdbfa6','3016,1260':'#e9d9c4','2956,1194':'#dfe5ea','2734,4510':'#ece3cb','3140,4400':'#ece3cb'}[k]||null};// Street View + fotók

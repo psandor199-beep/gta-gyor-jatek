@@ -1867,18 +1867,19 @@ function benGable(ax,t,px,py,off,s,sgn){const g=new T.Group(),cx=ax.mx+ax.ux*t+p
  const near=(x,y,R)=>{let best=null,bd=R;for(const r of roads){if(!r.car||r.br||r.tun)continue;if(x<r.bb[0]-R||x>r.bb[2]+R||y<r.bb[1]-R||y>r.bb[3]+R)continue;const c=r.c;for(let i=0;i+3<c.length;i+=2){const ax=c[i],ay=c[i+1],dx=c[i+2]-ax,dy=c[i+3]-ay,l2=dx*dx+dy*dy||1,t=clamp(((x-ax)*dx+(y-ay)*dy)/l2,0,1),px=ax+dx*t,py=ay+dy*t,d=Math.hypot(px-x,py-y);if(d<bd){bd=d;best={r,d,px,py}}}}return best};
  let n=0;const cntK={};
  // bejáratok (OSM entrance / gate a házfalon): belvárosban és főbejáratnál boltíves kapualj kőkerettel, máshol keretezett fa ajtó felülvilágítóval
- const wd=C('#4b3424',{roughness:.75}),wd2=C('#3a2a1e',{roughness:.8}),fr=C('#d9d3c5',{roughness:.85}),ARC=new T.TorusGeometry(1,.09,6,14,Math.PI),HD=new T.CircleGeometry(1,14,0,Math.PI),gl2=MAT({color:'#2c3a44',roughness:.15,metalness:.2});let nE=0;
- for(const f of OX.furn){if(f.k!=='E')continue;let{x,y}=f,nx=f.ux,ny=f.uy;if(grid[cell(x+nx*6,y+ny*6)]===1&&grid[cell(x-nx*6,y-ny*6)]!==1){nx=-nx;ny=-ny}if(grid[cell(x+nx*6,y+ny*6)]===1)continue;
+ const wd=C('#4b3424',{roughness:.75}),wd2=C('#3a2a1e',{roughness:.8}),fr=C('#d9d3c5',{roughness:.85}),ARC=new T.TorusGeometry(1,.09,6,14,Math.PI),HD=new T.CircleGeometry(1,14,0,Math.PI),gl2=MAT({color:'#2c3a44',roughness:.15,metalness:.2});let nE=0,nEA=0;
+ for(const f of OX.furn){if(f.k!=='E')continue;let{x,y}=f,nx=f.ux,ny=f.uy;{/* a legközelebbi házfal-élre igazítva (2026-12-18): a kivonat iránya sarkoknál néha a szomszéd élé volt, a kapu ferdén állt */let bd=9,bx=0,by=0,bnx=0,bny=0;for(const b of blds){if(x<b.bb[0]-10||x>b.bb[2]+10||y<b.bb[1]-10||y>b.bb[3]+10)continue;const c=b.c;for(let i=0,j=c.length-2;i<c.length;j=i,i+=2){const ax=c[j],ay=c[j+1],ex=c[i]-ax,ey=c[i+1]-ay,L2=ex*ex+ey*ey;if(L2<16)continue;const t=clamp(((x-ax)*ex+(y-ay)*ey)/L2,0,1),qx=ax+ex*t,qy=ay+ey*t,L=Math.sqrt(L2),d=Math.hypot(x-qx,y-qy)-Math.min(2,.05*Math.min(t,1-t)*L);if(d<bd){bd=d;bx=qx;by=qy;bnx=ey/L;bny=-ex/L}}}
+  if(bd<9){if(bnx*nx+bny*ny<0){bnx=-bnx;bny=-bny}(window.__ENTD=window.__ENTD||[]).push([f.x,f.y,f.ux,f.uy,bnx,bny,bd].map(v=>+v.toFixed(2)));nx=bnx;ny=bny;x=bx;y=by;nEA++}}if(grid[cell(x+nx*6,y+ny*6)]===1&&grid[cell(x-nx*6,y-ny*6)]!==1){nx=-nx;ny=-ny}if(grid[cell(x+nx*6,y+ny*6)]===1)continue;
   const q=near(x+nx*6,y+ny*6,40),lift=q&&q.d<q.r.w/2+9?1.32:0,h=hT(x+nx*6,y+ny*6)+lift,ry=Math.atan2(nx,ny),P=(a,o)=>[x+ny*a+nx*o,y-nx*a+ny*o];
   const arch=f.sd===1||inOld(x,y);
-  if(arch){const w=12.8,R=w/2,Hs=10.4;let[px,py]=P(0,.12);addM(scene,GB1,wd,px,h+Hs/2,py,w,Hs,.3,ry);const d=addM(scene,HD,wd,px,h+Hs,py,R,R,1,ry);d.position.set(px+nx*.16,h+Hs,py+ny*.16);
-   [px,py]=P(0,.05);addM(scene,GB1,wd2,px,h+Hs/2,py,.25,Hs,.4,ry);// a kétszárnyú kapu közepe
+  if(arch){const w=12.8,R=w/2,Hs=10.4;let[px,py]=P(0,.5);addM(scene,GB1,wd,px,h+Hs/2,py,w,Hs,.3,ry);const d=addM(scene,HD,wd,px,h+Hs,py,R,R,1,ry);d.position.set(px+nx*.1,h+Hs,py+ny*.16);
+   [px,py]=P(0,.45);addM(scene,GB1,wd2,px,h+Hs/2,py,.25,Hs,.4,ry);// a kétszárnyú kapu közepe
    for(const sg of[-1,1]){const[jx,jy]=P(sg*(R+.7),.35);addM(scene,GB1,fr,jx,h+Hs/2,jy,1.4,Hs,.9,ry)}const[ax,ay]=P(0,.35);const t=addM(scene,ARC,fr,ax,h+Hs,ay,R+.7,R+.7,6,ry);const[kx,ky]=P(0,.45);addM(scene,GB1,fr,kx,h+Hs+R+.4,ky,1.4,1.8,1,ry)}
-  else{const w=5.6,Hd=9.6;let[px,py]=P(0,.12);addM(scene,GB1,wd,px,h+Hd/2,py,w,Hd,.3,ry);[px,py]=P(0,.14);addM(scene,GB1,gl2,px,h+Hd+1.3,py,w,2,.3,ry);
+  else{const w=5.6,Hd=9.6;let[px,py]=P(0,.5);addM(scene,GB1,wd,px,h+Hd/2,py,w,Hd,.3,ry);[px,py]=P(0,.5);addM(scene,GB1,gl2,px,h+Hd+1.3,py,w,2,.3,ry);
    for(const sg of[-1,1]){const[jx,jy]=P(sg*(w/2+.5),.3);addM(scene,GB1,fr,jx,h+(Hd+2.6)/2,jy,1,Hd+2.6,.7,ry)}const[lx,ly]=P(0,.3);addM(scene,GB1,fr,lx,h+Hd+.15,ly,w,.3,.7,ry);addM(scene,GB1,fr,lx,h+Hd+2.75,ly,w+2.4,.7,.9,ry);
    const[sx,sy]=P(0,.9);addM(scene,GB1,fr,sx,h+.25,sy,w+2,.5,1.8,ry)}// küszöblépcső
   nE++}
- window.__ENT=nE;
+ window.__ENT=nE;window.__ENTA=nEA;
  // játszóterek (OSM leisure=playground) és útmenti szentek, keresztek
  {const okP=(x,y)=>{const k=cell(x,y);return!grid[k]&&surf[k]!==1&&!WM[k]};const rb=C('#b0392e',{roughness:.95}),yl=C('#e5b622'),bl=C('#2c6fb3'),gn=C('#3d8a3f'),mt=C('#8e959a',{metalness:.6,roughness:.4}),sand=C('#d9c79a',{roughness:1}),wd3=C('#9a6b3f',{roughness:.8}),stn=C('#cfc8b8',{roughness:.85});let nG=0,nU=0;
   for(const f of OX.furn){if(f.k==='G'){const R=Math.min(f.d,70);const spots=[];for(let a=0;a<6.28&&spots.length<4;a+=.7)for(const rr of[R*.25,R*.5]){const x=f.x+Math.cos(a+rr)*rr,y=f.y+Math.sin(a+rr)*rr;if(okP(x,y)&&okP(x+8,y)&&okP(x-8,y)&&okP(x,y+8)&&okP(x,y-8)&&!spots.some(p=>Math.hypot(p[0]-x,p[1]-y)<22)){spots.push([x,y]);break}}

@@ -2186,7 +2186,12 @@ if(window.__RP&&__RP.length){const gS=new GB(),gP=new GB(),cs=new T.Color('#c9c4
       if(k>0)vbeam(P3(s0,side,0),P3(s0,side,H),1.1)}// függőleges
      vbeam(P3(sA+pnl,side,H),P3(sA,side,0),2);vbeam(P3(sB-pnl,side,H),P3(sB,side,0),2)}
     for(let k=1;k<N;k++)vbeam(P3(sA+pnl*k,-1,H),P3(sA+pnl*k,1,H),1);
-    for(const k of[1,N-1]){const s0=sA+pnl*k;vbeam(P3(s0,-1,H-5),P3(s0,1,H-5),2.2)}}}// kapuzat
+    for(let k=1;k<N-1;k++){const s0=sA+pnl*k,s1=s0+pnl;vbeam(P3(s0,-1,H),P3(s1,1,H),.7);vbeam(P3(s0,1,H),P3(s1,-1,H),.7)}// felső szélrács (X), Street View
+    for(const k of[1,N-1]){const s0=sA+pnl*k;vbeam(P3(s0,-1,H-5),P3(s0,1,H-5),2.2);vbeam(P3(s0,-1,H-1),P3(s0,1,H-1),2.2);// kapuzat: kettős keresztgerenda + könyökmerevítők
+     for(const sd of[-1,1]){const a=P3(s0,sd,H-13),m=P3(s0,sd*.55,H-5);vbeam(a,m,1)}
+     {const p=at(B,s0),h=B.deck(s0)+.7+H-3,o=k===1?-1.4:1.4,ux=p[3],uy=-p[2],ry=-Math.atan2(p[3],p[2])+Math.PI/2;// címertábla a kapuzat közepén (fotó: Petőfi híd)
+      addM(scene,GB1,stc.getHex()===0xeeeeea?MAT({color:'#eeeeea',roughness:.6}):MAT({color:'#ccc'}),p[0]+ux*o*.4,h,p[1]+uy*o*.4,.5,5,7,ry);
+      addM(scene,GB1,MAT({color:'#b8963c',metalness:.6,roughness:.4}),p[0]+ux*o,h,p[1]+uy*o,.3,3.6,2.8,ry)}}}}// kapuzat
   if(gS2.p.length)gS2.mesh(MAT({color:'#ffffff',vertexColors:true,side:T.DoubleSide,metalness:.15,roughness:.6}),1)}
  gb.mesh(MAT({color:'#ffffff',vertexColors:true,side:T.DoubleSide,metalness:.2,roughness:.55}),1);gF2.mesh(MAT({map:TX.flat,vertexColors:true,side:T.DoubleSide}),1,1);
  const mm=new T.Matrix4(),q=new T.Quaternion(),sv=new T.Vector3(),pv=new T.Vector3(),E=new T.Euler();

@@ -1329,13 +1329,13 @@ function sidewalks(g,gk,r){const c=r.c,hw=r.w/2,SW=7,h0=.7,h1=1.32,T=14+hw;let L
     let bad=0;for(const v of[A,B,C,D]){v[1]=HS(v[0],v[2]);if(Math.abs(hAt(v[0],v[2])-v[1])>1)bad=1}if(bad)continue;/* híd/rámpa fölött nincs járda */const up=(v,h)=>[v[0],v[1]+h,v[2]];
     g.quad(up(A,h1),up(B,h1),up(C,h1),up(D,h1),[A[0]/24,A[2]/24],[B[0]/24,B[2]/24],[C[0]/24,C[2]/24],[D[0]/24,D[2]/24]);
     gk.quad(up(A,h0-.1),up(B,h0-.1),up(B,h1),up(A,h1),[0,0],[l/16,0],[l/16,.3],[0,.3])}}}}
-{const gC=new GB(),gR=new GB(),gF=new GB(),gM=new GB(),gS=new GB(),gSW=new GB(),gK=new GB();
+{const gC=new GB(),gR=new GB(),gF=new GB(),gM=new GB(),gS=new GB(),gSW=new GB(),gK=new GB(),gCy=new GB(),gY=new GB();
  for(const r of roads){if(r.t==='pedestrian')continue;
   if(!r.br&&!r.tun&&/residential|tertiary|secondary|primary|unclassified|living_street/.test(r.t)){HS=hT;sidewalks(gSW,gK,r)}
   if(r.n==='Bástya utca'&&r.c[0]>3300&&r.c.length===6){ribbon(gC,[3322,1058,3258,1091],r.w+3.2,.55,16);ribbon(gR,[3322,1058,3258,1091],r.w,.7,60);continue}// a vége a garázslehajtó
   HS=r.br?hAt:hT;if(r.tun&&r.c[0]>3000&&r.c[0]<3300&&r.c[1]>1060&&r.c[1]<1180){DKRAMP(gC,gR);continue}if(r.car||r.t==='service'){ribbon(gC,r.c,r.w+3.2,.55,16);ribbon(gR,r.c,r.w,.7,60)}
   else if(DKCin(r))continue;else if(r.tun&&r.c[0]>3000&&r.c[0]<3300&&r.c[1]>1060&&r.c[1]<1180)continue;else if(r.t==='steps')stairsOr(gS,gF,r);else{let ov=0;for(let i=0;i+3<r.c.length&&!ov;i+=2){const l=Math.hypot(r.c[i+2]-r.c[i],r.c[i+3]-r.c[i+1]);for(let t=0;t<=l;t+=4){const k=cell(r.c[i]+(r.c[i+2]-r.c[i])*t/(l||1),r.c[i+1]+(r.c[i+3]-r.c[i+1])*t/(l||1));if(UPM[k]&&TH0u[k]-TH[k]>8){ov=1;break}}}
-   if(!r.tun&&ov){HS=(x,y)=>{const k=cell(x,y);return UPM[k]&&TH0u[k]-TH[k]>8?TH0u[k]:hT(x,y)};ribbon(gF,r.c,r.w+1,.6,40);HS=hT}/* gyalogos híd a rámpa fölött */else{RIBEDGE=!r.br;ribbon(gF,r.c,r.w,.6,40);RIBEDGE=false}}}HS=hT;
+   if(!r.tun&&ov){HS=(x,y)=>{const k=cell(x,y);return UPM[k]&&TH0u[k]-TH[k]>8?TH0u[k]:hT(x,y)};ribbon(gF,r.c,r.w+1,.6,40);HS=hT}/* gyalogos híd a rámpa fölött */else{RIBEDGE=!r.br;ribbon(r.t==='cycleway'?gCy:gF,r.c,r.w,.6,40);RIBEDGE=false}}}HS=hT;
  var SGN=[];// ---- útburkolati jelek az OSM-ből (2026-12-18): sávelválasztók (lanes), valódi zebrák (highway=crossing, felfestett), stop/elsőbbségadás vonalak ----
  const nearRoad=(x,y,R)=>{let best=null,bd=R;for(const r of roads){if(!r.car)continue;if(x<r.bb[0]-R||x>r.bb[2]+R||y<r.bb[1]-R||y>r.bb[3]+R)continue;const c=r.c;for(let i=0;i+3<c.length;i+=2){const ax=c[i],ay=c[i+1],dx=c[i+2]-ax,dy=c[i+3]-ay,l2=dx*dx+dy*dy||1,t=clamp(((x-ax)*dx+(y-ay)*dy)/l2,0,1),d=Math.hypot(ax+dx*t-x,ay+dy*t-y);if(d<bd){bd=d;best=r}}}return best};
  const okH=(x,y)=>Math.abs(hAt(x,y)-hT(x,y))<=1;
@@ -1354,7 +1354,14 @@ function sidewalks(g,gk,r){const c=r.c,hw=r.w/2,SW=7,h0=.7,h1=1.32,T=14+hw;let L
   else{// stopvonal a haladási irány jobb oldali felén (egyirányúban teljes szélességben); elsőbbségadásnál szaggatott
    const a=r.ow?-hw:0,b=hw,ux=m.ux,uy=m.uy,rx=-uy,ry=ux,cx=m.x+ux*3,cy=m.y+uy*3;if(!okH(cx,cy))continue;SGN.push([cx+rx*(hw+5)-ux*2,cy+ry*(hw+5)-uy*2,ux,uy,m.k]);
    if(m.k==='S')ribbon(gM,[cx+rx*a,cy+ry*a,cx+rx*b,cy+ry*b],2,.8,8,false);else for(let s=a;s<b;s+=4)ribbon(gM,[cx+rx*s,cy+ry*s,cx+rx*Math.min(b,s+2),cy+ry*Math.min(b,s+2)],1.6,.8,8,false);nS++}}
- window.__MARK={Z:nZ,S:nS,L:laneRd.size};HS=hT;
+ // kerékpáros átkelő (Mapillary, Győr): a kerékpárút két szélén sárga négyzetsor a kocsiúton át
+ let nB=0;for(const cw of roads){if(cw.t!=='cycleway'||cw.br||cw.tun)continue;const c=cw.c;for(let i=0;i+3<c.length;i+=2){const ax=c[i],ay=c[i+1],bx=c[i+2],by=c[i+3];
+  for(const r of roads){if(!r.car||r.br||r.tun)continue;if(Math.max(ax,bx)<r.bb[0]||Math.min(ax,bx)>r.bb[2]||Math.max(ay,by)<r.bb[1]||Math.min(ay,by)>r.bb[3])continue;const q=r.c;
+   for(let j=0;j+3<q.length;j+=2){const cx=q[j],cy=q[j+1],dx=q[j+2],dy=q[j+3],den=(bx-ax)*(dy-cy)-(by-ay)*(dx-cx);if(Math.abs(den)<1e-6)continue;const t=((cx-ax)*(dy-cy)-(cy-ay)*(dx-cx))/den,u=((cx-ax)*(by-ay)-(cy-ay)*(bx-ax))/den;if(t<0||t>1||u<0||u>1)continue;
+    const X=ax+(bx-ax)*t,Y=ay+(by-ay)*t,l=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/l,uy=(by-ay)/l,rl=Math.hypot(dx-cx,dy-cy)||1,sn=Math.abs(ux*(dy-cy)-uy*(dx-cx))/rl;if(sn<.5||!okH(X,Y))continue;const ext=r.w/2/sn,o=Math.max(4,cw.w/2+1);
+    for(const sd of[-1,1])for(let s2=-ext+1;s2<=ext-1;s2+=4){const x=X+ux*s2-uy*o*sd,y=Y+uy*s2+ux*o*sd;ribbon(gY,[x-ux,y-uy,x+ux,y+uy],2,.82,8,false)}nB++}}}}
+ window.__MARK={Z:nZ,S:nS,L:laneRd.size,B:nB};HS=hT;
+ if(gCy.p.length)gCy.mesh(MAT({map:TX.asph,color:'#d2d2ce',roughness:.85}));if(gY.p.length)gY.mesh(MAT({color:'#e3c02a',roughness:.6}));
  gSW.mesh(MAT({map:TX.cob,color:'#c9c6c0',side:T.DoubleSide}));gK.mesh(MAT({map:TX.curb,color:'#dcd8cf',side:T.DoubleSide}));gC.mesh(MAT({map:TX.curb,color:'#d6d1c6'}));roadM=MAT({map:TX.asph,roughness:.85});gR.mesh(roadM);gF.mesh(MAT({map:TX.pave,color:'#cfc6b4'}));gS.mesh(MAT({map:TX.flat,color:'#c4bdae',side:T.DoubleSide}),1);gM.mesh(MAT({color:'#eeeeea',roughness:.6}))}
 // ---- városfal ----
 {const gbB=new GB(),gbK=new GB(),gbC=new GB(),hh=8*M,col=new T.Color('#ffffff'),DKW=new T.Color('#e8d6a8');// a Dunakapu fala sárgás mészkő (Street View)

@@ -221,7 +221,8 @@ const pave=pat(20,(g,s)=>{g.fillStyle='#c9c2b3';g.fillRect(0,0,s,s);g.fillStyle=
 const asph=pat(32,(g,s)=>{g.fillStyle='#46484e';g.fillRect(0,0,s,s);for(let i=0;i<30;i++){g.fillStyle=rnd()<.5?'#4c4e54':'#404247';g.fillRect(rnd()*s,rnd()*s,2,2)}});
 
 // ---------- entities ----------
-const CARCOL=['#d9d9d9','#1f1f22','#b02a2a','#2b5ea8','#e0e0e0','#6c757d','#2f6b3a','#c9a227','#7a1f3d','#f2f2f2','#5a3e2b','#3d7ea6','#b8b8b8'];
+// valósághűbb hazai autószín-eloszlás: ~70% fehér/fekete/szürke/ezüst (13 elem marad, a rnd-sorrend nem változik)
+const CARCOL=['#d9d9d9','#1f1f22','#9e2222','#2b5ea8','#e6e6e4','#6c757d','#3e4246','#9a9ea3','#18191c','#f2f2f2','#5c6066','#24385a','#b8b8b8'];
 const cars=[],peds=[],parts=[],skids=[];let skI=0;
 function mkCar(x,y,a,o={}){const k=o.kind||pick(['car','car','car','small','van']);
  const c={x,y,a,vx:0,vy:0,kind:k,L:k==='moto'?10:k==='bus'?46:k==='van'?21:k==='small'?15:18,Wd:k==='moto'?3.6:k==='bus'?10:k==='van'?8.4:k==='small'?7:7.6,col:o.col||pick(CARCOL),drv:o.drv||null,
@@ -2357,8 +2358,8 @@ const CARG={};function carMesh(c){const g=new T.Group(),L=c.L,Wd=c.Wd,van=c.kind
  if(van)g.userData.body=bx(g,body,L,bh,Wd*.94,0,by,0);
  else{// oldalprofilból kihúzott karosszéria: lejtős motorháztető, csomagtartó, ferde szélvédők, tetőoszlopok (doboz helyett)
   const y0=wr*.55,y1=by+bh/2,ch=sp?1.6:2.1,k=L.toFixed(1)+'|'+Wd.toFixed(1)+'|'+(sp?1:0),G=CARG[k]||(CARG[k]=(()=>{
-   const pr=(pts,w,bv)=>{const s=new T.Shape();s.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))s.lineTo(p[0],p[1]);const ge=new T.ExtrudeGeometry(s,{depth:w-2*bv,bevelEnabled:bv>0,bevelThickness:bv,bevelSize:bv,bevelSegments:2,curveSegments:1});ge.translate(0,0,-(w-2*bv)/2);return ge};
-   const h=L/2,lo=pr([[-h+.5,y0],[h-.5,y0],[h,y0+.7],[h,y1-.7],[h-1.1,y1-.15],[L*.16,y1],[-L*.34,y1],[-h+.3,y1-.25],[-h,y1-.9],[-h,y0+.6]],Wd*.94,.35);
+   const pr=(pts,w,bv)=>{const s=new T.Shape();s.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))s.lineTo(p[0],p[1]);const ge=new T.ExtrudeGeometry(s,{depth:w-2*bv,bevelEnabled:bv>0,bevelThickness:bv,bevelSize:bv,bevelSegments:3,curveSegments:1});ge.translate(0,0,-(w-2*bv)/2);return ge};
+   const h=L/2,lo=pr([[-h+.6,y0],[h-.6,y0],[h-.1,y0+.3],[h,y0+.8],[h,y1-.95],[h-.2,y1-.5],[h-.7,y1-.22],[h-1.6,y1-.08],[L*.16,y1],[-L*.34,y1],[-h+1.1,y1-.06],[-h+.45,y1-.3],[-h+.08,y1-.75],[-h,y0+.7],[-h+.12,y0+.25]],Wd*.94,.5);
    const f0=sp?L*.12:L*.17,f1=sp?-L*.02:L*.03,r1=sp?-L*.24:-L*.27,r0=sp?-L*.34:-L*.37;
    const gl=pr([[r0,y1-.05],[f0,y1-.05],[f1,y1+ch*.92],[r1,y1+ch*.92]],Wd*.84,0);
    const rf=pr([[r1-.25,y1+ch*.86],[f1+.25,y1+ch*.86],[f1-.1,y1+ch],[r1+.1,y1+ch]],Wd*.86,.12);
@@ -2379,8 +2380,8 @@ const CARG={};function carMesh(c){const g=new T.Group(),L=c.L,Wd=c.Wd,van=c.kind
 const PKI=(()=>{const N=1200,box=new T.BoxGeometry(1,1,1),cyl=new T.CylinderGeometry(1,1,1,8).rotateX(Math.PI/2);
  // a mozgó autókéval azonos oldalprofil (lejtős motorháztető, ferde szélvédők), 18x7,6-os alapméretre, példányonként skálázva
  const L0=18,W0=7.6,PG=(()=>{const wr=1.35,bh=2.6,by=wr+bh/2-.2,y0=wr*.55,y1=by+bh/2,ch=2.1,L=L0,Wd=W0;
-  const pr=(pts,w,bv)=>{const s2=new T.Shape();s2.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))s2.lineTo(p[0],p[1]);const ge=new T.ExtrudeGeometry(s2,{depth:w-2*bv,bevelEnabled:bv>0,bevelThickness:bv,bevelSize:bv,bevelSegments:2,curveSegments:1});ge.translate(0,0,-(w-2*bv)/2);return ge};
-  const h=L/2,lo=pr([[-h+.5,y0],[h-.5,y0],[h,y0+.7],[h,y1-.7],[h-1.1,y1-.15],[L*.16,y1],[-L*.34,y1],[-h+.3,y1-.25],[-h,y1-.9],[-h,y0+.6]],Wd*.94,.35);
+  const pr=(pts,w,bv)=>{const s2=new T.Shape();s2.moveTo(pts[0][0],pts[0][1]);for(const p of pts.slice(1))s2.lineTo(p[0],p[1]);const ge=new T.ExtrudeGeometry(s2,{depth:w-2*bv,bevelEnabled:bv>0,bevelThickness:bv,bevelSize:bv,bevelSegments:3,curveSegments:1});ge.translate(0,0,-(w-2*bv)/2);return ge};
+  const h=L/2,lo=pr([[-h+.6,y0],[h-.6,y0],[h-.1,y0+.3],[h,y0+.8],[h,y1-.95],[h-.2,y1-.5],[h-.7,y1-.22],[h-1.6,y1-.08],[L*.16,y1],[-L*.34,y1],[-h+1.1,y1-.06],[-h+.45,y1-.3],[-h+.08,y1-.75],[-h,y0+.7],[-h+.12,y0+.25]],Wd*.94,.5);
   const f0=L*.17,f1=L*.03,r1=-L*.27,r0=-L*.37;return{lo,gl:pr([[r0,y1-.05],[f0,y1-.05],[f1,y1+ch*.92],[r1,y1+ch*.92]],Wd*.84,0),rf:pr([[r1-.25,y1+ch*.86],[f1+.25,y1+ch*.86],[f1-.1,y1+ch],[r1+.1,y1+ch]],Wd*.86,.12)}})();
  const mB=new T.InstancedMesh(PG.lo,MAT({roughness:.32,metalness:.35}),N),mR=new T.InstancedMesh(PG.rf,MAT({roughness:.32,metalness:.35}),N),mG=new T.InstancedMesh(PG.gl,MAT({color:'#20262b',roughness:.12,metalness:.6}),N),mW=new T.InstancedMesh(cyl,MAT({color:'#141414',roughness:.85}),N*4),mHL=new T.InstancedMesh(box,MAT({color:'#f4f1e6',roughness:.2,metalness:.3}),N*2),mTL=new T.InstancedMesh(box,MAT({color:'#9b1616',roughness:.3,emissive:'#3a0505'}),N*2),mPL=new T.InstancedMesh(box,MAT({color:'#f2f2f2',roughness:.6}),N*2);
  const MS=[mB,mR,mG,mW,mHL,mTL,mPL];for(const m of MS){m.count=0;m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;scene.add(m)}

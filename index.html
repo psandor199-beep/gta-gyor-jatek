@@ -2272,11 +2272,11 @@ const lampPos=[],stTrees=[];
   const cl=[];for(let i=0;i<o.cl;i++){const a=i/o.cl*6.283+R()*.6,el=.15+R()*.55,r=.45+R()*.25;cl.push([Math.cos(a)*o.rx*r*Math.cos(el*.8),o.cy+(el-.35)*o.ry*.9,Math.sin(a)*o.rx*r*Math.cos(el*.8)])}cl.push([0,o.cy+o.ry*.45,0]);
   for(const c of cl){const mid=[c[0]*.45,(o.tr+c[1])*.5,c[2]*.45];limb(B,[0,o.tr*.9,0],mid,o.tw*.55,o.tw*.38,5);limb(B,mid,c,o.tw*.38,o.tw*.18,5)}
   for(const c of cl){const rr=(.5+R()*.18)*o.rx,ry=rr*(o.ry/o.rx)*.85;
-   for(let i=0;i<ICO.length;i+=9){const vs=[0,1,2].map(k=>{const x=ICO[i+3*k],y=ICO[i+3*k+1],z=ICO[i+3*k+2],j=1+(Math.sin(x*7.1+c[0]*3)*Math.cos(z*6.3+c[2]*5)+Math.sin(y*5.7))*.09;return[c[0]+x*rr*j,c[1]+y*ry*j,c[2]+z*rr*j]});
+   for(let i=0;i<ICO.length;i+=9){const vs=[0,1,2].map(k=>{const x=ICO[i+3*k],y=ICO[i+3*k+1],z=ICO[i+3*k+2],j=1+(Math.sin(x*7.1+c[0]*3)*Math.cos(z*6.3+c[2]*5)+Math.sin(y*5.7))*.09;return[c[0]+x*rr*j*.74,c[1]+y*ry*j*.74,c[2]+z*rr*j*.74]});/* belső mag kisebb: a sziluettet a levélkártyák adják, nem a szögletes ikoszaéder */
     const ns=vs.map(v=>nrm([v[0]-ctr[0],(v[1]-ctr[1])*.7,v[2]-ctr[2]]));C.tri(vs[0],vs[1],vs[2],ns[0],ns[1],ns[2],[vs[0][0]*.7,vs[0][2]*.7],[vs[1][0]*.7,vs[1][2]*.7],[vs[2][0]*.7,vs[2][2]*.7])}
    // levélkártyák a csomó felszínén, kifelé néző normállal
-   for(let i=0;i<13;i++){const th=R()*6.283,ph=Math.acos(2*R()-1)*.85,dir=[Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th)],p=[c[0]+dir[0]*rr*1.02,c[1]+dir[1]*ry*1.02,c[2]+dir[2]*rr*1.02],
-    t0=nrm(crs(dir,[R()-.5,1,R()-.5])),t1=crs(dir,t0),sz=.42*o.rx,q=(a,b)=>[p[0]+(t0[0]*a+t1[0]*b)*sz+dir[0]*.05,p[1]+(t0[1]*a+t1[1]*b)*sz,p[2]+(t0[2]*a+t1[2]*b)*sz+dir[2]*.05],n=nrm([p[0]-ctr[0],(p[1]-ctr[1])*.7,p[2]-ctr[2]]);
+   for(let i=0;i<24;i++){const th=R()*6.283,ph=Math.acos(2*R()-1)*.85,dir=[Math.sin(ph)*Math.cos(th),Math.cos(ph),Math.sin(ph)*Math.sin(th)],rk=.78+R()*.3,p=[c[0]+dir[0]*rr*rk,c[1]+dir[1]*ry*rk,c[2]+dir[2]*rr*rk],
+    t0=nrm(crs(dir,[R()-.5,1,R()-.5])),t1=crs(dir,t0),sz=.36*o.rx,q=(a,b)=>[p[0]+(t0[0]*a+t1[0]*b)*sz+dir[0]*.05,p[1]+(t0[1]*a+t1[1]*b)*sz,p[2]+(t0[2]*a+t1[2]*b)*sz+dir[2]*.05],n=nrm([p[0]-ctr[0],(p[1]-ctr[1])*.7,p[2]-ctr[2]]);
     const A=q(-1,-1),Bq=q(1,-1),Cq=q(1,1),D=q(-1,1);K.tri(A,Bq,Cq,n,n,n,[0,0],[1,0],[1,1]);K.tri(A,Cq,D,n,n,n,[0,0],[1,1],[0,1])}}
   return{b:B.build(),c:C.build(),k:K.build()}}
  // fák szétosztása fajtákra

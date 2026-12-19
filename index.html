@@ -653,7 +653,10 @@ const TX={
 
 var roadM,winM,shopM,gripMul=1;
 const litTex=(()=>{const t=ctex(512,(g,s)=>{g.fillStyle='#000';g.fillRect(0,0,s,s);const b=s/8;for(let y=0;y<8;y++)for(let x=0;x<8;x++){if(Math.random()<.38){const w=['#ffd27a','#ffe7b0','#fff3d6','#ffc46b','#cfe2ff'][(Math.random()*5)|0];g.fillStyle=w;g.globalAlpha=.55+Math.random()*.45;g.fillRect(x*b+b*.3,(7-y)*b+b*.28,b*.4,b*.52)}}g.globalAlpha=1});t.repeat.set(1/8,1/8);return t})();
-const shopTex=(()=>{const t=ctex(512,(g,s)=>{g.fillStyle='#000';g.fillRect(0,0,s,s);const b=s/8;for(let x=0;x<8;x++)if(Math.random()<.6){g.fillStyle=['#ffe2a8','#fff1d0','#ffd08a'][(Math.random()*3)|0];g.fillRect(x*b+b*.12,s*.18,b*.76,s*.72)}});t.repeat.set(1/8,1);return t})();
+const shopTex=(()=>{const t=ctex(512,(g,s)=>{g.fillStyle='#000';g.fillRect(0,0,s,s);const b=s/8;for(let x=0;x<8;x++)if(Math.random()<.6){const x0=x*b+b*.12,w=b*.76,y0=s*.18,h=s*.72,c=['#ffe2a8','#fff1d0','#ffd08a','#e8f0ff'][(Math.random()*4)|0];// kirakat éjjel: fentről világosabb, polcok, áru-sziluettek, osztóbordák
+  const gr=g.createLinearGradient(0,y0,0,y0+h);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(90,70,40,1)');g.fillStyle=gr;g.fillRect(x0,y0,w,h);
+  g.fillStyle='rgba(0,0,0,.55)';for(let k=1;k<4;k++)g.fillRect(x0,y0+h*k/4,w,2);for(let k=0;k<9;k++){const px=x0+Math.random()*w*.85,ph=4+Math.random()*h*.12,py=y0+h*((1+Math.floor(Math.random()*3))/4)-ph;g.fillRect(px,py,4+Math.random()*10,ph)}
+  g.fillStyle='rgba(0,0,0,.8)';g.fillRect(x0+w/2-1.5,y0,3,h);g.fillRect(x0,y0+h*.16,w,3);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x0,y0,w,3)}});t.repeat.set(1/8,1);return t})();
 const lampM=new T.MeshStandardMaterial({color:'#2a2e31',emissive:'#ffdf9e',emissiveIntensity:.1,metalness:.4});
 const poolM=new T.MeshBasicMaterial({color:'#ffcf80',transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,map:null});
 // ---- geometry builder (merged by material) ----
@@ -2610,7 +2613,7 @@ function updEnv(dt){if(running&&!mapOpen){ENV.tod=(ENV.tod+dt/180)%24;ENV.wT-=dt
  hemi.intensity=(.32+day*(1.0+ck*.3))*(scene.environment?.62:1);scene.environmentIntensity=.08+day*.5*(1-ck*.4);hemi.color.copy(lerpC(C('#5a6a99'),C('#dfeaff'),day));hemi.groundColor.copy(lerpC(C('#1d1a22'),C('#8b7f6a'),day));
  R3.toneMappingExposure=1.05+night*.35;
  // fények
- const lit=clamp((night-.35)*2.5+ENV.rain*.3*night,0,1);winM.emissiveIntensity=lit*1.1;if(window.__FLOOD){for(const m of __FLOOD)m.emissiveIntensity=lit*.32;if(window.__FLOODC)__FLOODC.emissiveIntensity=lit*.32}if(window.__WM2)__WM2.emissiveIntensity=lit*1.1;if(window.__PNM)__PNM.emissiveIntensity=lit*1.1;if(window.__SIGNM)for(const m of __SIGNM)m.emissiveIntensity=lit*.9;if(window.__GLM)__GLM.emissiveIntensity=.2+lit*2.5;if(window.__GLM2)__GLM2.emissiveIntensity=.15+lit*2.5;if(window.__GLM3)__GLM3.emissiveIntensity=.2+lit*2.5;shopM.emissiveIntensity=lit*.55;lampM.emissiveIntensity=.1+lit*4;poolM.opacity=lit*.35;
+ const lit=clamp((night-.35)*2.5+ENV.rain*.3*night,0,1);winM.emissiveIntensity=lit*1.1;if(window.__FLOOD){for(const m of __FLOOD)m.emissiveIntensity=lit*.32;if(window.__FLOODC)__FLOODC.emissiveIntensity=lit*.32}if(window.__WM2)__WM2.emissiveIntensity=lit*1.1;if(window.__PNM)__PNM.emissiveIntensity=lit*1.1;if(window.__SIGNM)for(const m of __SIGNM)m.emissiveIntensity=lit*.9;if(window.__GLM)__GLM.emissiveIntensity=.2+lit*2.5;if(window.__GLM2)__GLM2.emissiveIntensity=.15+lit*2.5;if(window.__GLM3)__GLM3.emissiveIntensity=.2+lit*2.5;shopM.emissiveIntensity=lit*.42;lampM.emissiveIntensity=.1+lit*4;poolM.opacity=lit*.35;
  headM.emissiveIntensity=.6+lit*3;tailM.emissiveIntensity=.3+lit*1.5;
  // vizes út
  roadM.roughness=.85-ENV.wet*.6;roadM.metalness=ENV.wet*.25;roadM.color.setScalar(1-ENV.wet*.35);gripMul=1-ENV.wet*.28;

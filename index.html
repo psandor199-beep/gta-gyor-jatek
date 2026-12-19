@@ -1087,7 +1087,7 @@ const RLM=(()=>{const M=new Uint8Array(GW*GH);for(const r of OX.rails){if(r.k===
 {const gb=new GB(),gw=new GB(),gl=new GB(),gg=new GB(),gr=new GB(),gc=new GB(),cc=new T.Color('#cfccc4'),dk=new T.Color('#77787a'),cw=new T.Color('#a9a7a1');
  for(const U of UNDERP){for(const q of U.set){const c=q.c,hw=q.w/2+(q.car?6:3);for(let i=0;i+3<c.length;i+=2){const x0=c[i],y0=c[i+1],dx=c[i+2]-x0,dy=c[i+3]-y0,l=Math.hypot(dx,dy);if(l<.5)continue;const nx=-dy/l,ny=dx/l;
    for(let t=0;t<l;t+=6){const t1=Math.min(l,t+6);for(const sd of[-1,1]){const ax=x0+dx*t/l+nx*hw*sd,ay=y0+dy*t/l+ny*hw*sd,bx=x0+dx*t1/l+nx*hw*sd,by=y0+dy*t1/l+ny*hw*sd;
-     const la=hT(x0+dx*t/l,y0+dy*t/l),lb=hT(x0+dx*t1/l,y0+dy*t1/l);if(la>-3&&lb>-3)continue;const hm=(x,y)=>Math.max(hT(x+nx*sd*12,y+ny*sd*12),hT(x+nx*sd*24,y+ny*sd*24),hT(x+nx*sd*36,y+ny*sd*36),0),ta=Math.max(la+4,1.5+hm(ax,ay)),tb=Math.max(lb+4,1.5+hm(bx,by));
+     const la=hT(x0+dx*t/l,y0+dy*t/l),lb=hT(x0+dx*t1/l,y0+dy*t1/l);if(la>-3&&lb>-3)continue;if(!UPM[cell(x0+dx*(t+t1)/2/l,y0+dy*(t+t1)/2/l)])continue;/* csak a valódi aluljáró-bevágásban (máshol, pl. a Tihanyi Á. úton, a mélyebb terep miatt falak álltak az úttesten) */const hm=(x,y)=>Math.max(hT(x+nx*sd*12,y+ny*sd*12),hT(x+nx*sd*24,y+ny*sd*24),hT(x+nx*sd*36,y+ny*sd*36),0),ta=Math.max(la+4,1.5+hm(ax,ay)),tb=Math.max(lb+4,1.5+hm(bx,by));
      const ba=Math.min(ta,la+6.4),bb=Math.min(tb,lb+6.4);gb.quad([ax,la-1,ay],[bx,lb-1,by],[bx,bb,by],[ax,ba,ay],[0,0],[1,0],[1,1],[0,1],dk);gb.quad([ax,ba,ay],[bx,bb,by],[bx,tb,by],[ax,ta,ay],[0,0],[1,0],[1,1],[0,1],cc);
      if(q.car){const ix=-nx*sd*4.5,iy=-ny*sd*4.5;gw.quad([ax+ix,la+1.3,ay+iy],[bx+ix,lb+1.3,by+iy],[bx,lb+1.3,by],[ax,la+1.3,ay],[0,0],[1,0],[1,1],[0,1],cw);gw.quad([ax+ix,la+.3,ay+iy],[bx+ix,lb+.3,by+iy],[bx+ix,lb+1.3,by+iy],[ax+ix,la+1.3,ay+iy],[0,0],[1,0],[1,1],[0,1],cw);
       if(la<-12&&((t/6)|0)%5===0){const lx=ax-nx*sd*.4,ly=ay-ny*sd*.4;gl.quad([lx-dx/l*.9,la+15,ly-dy/l*.9],[lx+dx/l*.9,la+15,ly+dy/l*.9],[lx+dx/l*.9,la+15.6,ly+dy/l*.9],[lx-dx/l*.9,la+15.6,ly-dy/l*.9],[0,0],[1,0],[1,1],[0,1])}}gb.quad([ax,ta,ay],[bx,tb,by],[bx+nx*sd*2.5,tb,by+ny*sd*2.5],[ax+nx*sd*2.5,ta,ay+ny*sd*2.5],[0,0],[1,0],[1,1],[0,1],cc)}}}}
@@ -1318,6 +1318,7 @@ let DKRd=false;function DKRAMP(gC,gR){if(DKRd)return;DKRd=true;const{A,B,l,ux,uy
  g.mesh(MAT({map:TX.flat,vertexColors:true,side:T.DoubleSide,roughness:.85}),1)}
 const DKCin=r=>{for(let i=0;i<r.c.length;i+=2){const x=r.c[i],y=r.c[i+1];if(!(x>2588&&x<2742&&y>940&&y<1016))return false}return true};
 // járda szegéllyel (Street View, Liszt F. u.): a kocsiút két oldalán ~1,75 m széles, 15 cm-rel kiemelt szürke járda, a csomópontoknál visszavágva
+/* másik autóút úttestjén áll-e a pont (a járdadarab ne keresztezze a csomópontban a másik utat) */const onCarEx=(x,y,ex)=>{for(const r of roads){if(r===ex||!r.car||r.br||r.tun)continue;if(x<r.bb[0]-20||x>r.bb[2]+20||y<r.bb[1]-20||y>r.bb[3]+20)continue;const c=r.c;for(let i=0;i+3<c.length;i+=2){const ax=c[i],ay=c[i+1],dx=c[i+2]-ax,dy=c[i+3]-ay,l2=dx*dx+dy*dy||1,t=clamp(((x-ax)*dx+(y-ay)*dy)/l2,0,1);if(Math.hypot(ax+dx*t-x,ay+dy*t-y)<r.w/2+.5)return true}}return false};
 function sidewalks(g,gk,r){const c=r.c,hw=r.w/2,SW=7,h0=.7,h1=1.32,T=14+hw;let L=0;const cum=[0];for(let i=0;i+3<c.length;i+=2){L+=Math.hypot(c[i+2]-c[i],c[i+3]-c[i+1]);cum.push(L)}if(L<2*T+6)return;
  // a házfal távolsága oldalanként: a mintavételek mediánja (egyenletes járdaszél)
  const AV=[-1,1].map(sd=>{const v=[];for(let i=0;i+3<c.length;i+=2){const dx=c[i+2]-c[i],dy=c[i+3]-c[i+1],l=Math.hypot(dx,dy);if(l<1)continue;const nx=-dy/l,ny=dx/l;for(let t=4;t<l;t+=12){const x=c[i]+dx*t/l,y=c[i+1]+dy*t/l;let av=hw+SW;for(let d=2;d<=hw+SW;d+=2)if(grid[cell(x+nx*d*sd,y+ny*d*sd)]===1){av=d-1;break}v.push(av)}}v.sort((a,b)=>a-b);return v.length?v[v.length>>1]:hw+SW});
@@ -1326,7 +1327,7 @@ function sidewalks(g,gk,r){const c=r.c,hw=r.w/2,SW=7,h0=.7,h1=1.32,T=14+hw;let L
   for(let k=0;k<n;k++){const t0=a+(b-a)*k/n-(k?0:1.2),t1=a+(b-a)*(k+1)/n+(k===n-1?1.2:0),ax=x0+ux*t0,ay=y0+uy*t0,bx=x0+ux*t1,by=y0+uy*t1;
    for(const sd of[-1,1]){const av=AV[sd>0?1:0];if(av>=hw+SW)continue;/* ház nélküli oldalon (park, part) nincs járda: ott rongyos foltok lettek */const ri=Math.max(hw*.6,Math.min(hw,av-SW)),ro=Math.min(hw+SW,av);if(ro-ri<3)continue;// szűk utcában a járda a kocsiút széléből vesz el
     const P=(x,y,o)=>[x+nx*o*sd,0,y+ny*o*sd],A=P(ax,ay,ri),B=P(bx,by,ri),C=P(bx,by,ro),D=P(ax,ay,ro);
-    let bad=0;for(const v of[A,B,C,D]){v[1]=HS(v[0],v[2]);if(Math.abs(hAt(v[0],v[2])-v[1])>1)bad=1}if(bad)continue;/* híd/rámpa fölött nincs járda */const up=(v,h)=>[v[0],v[1]+h,v[2]];
+    let bad=0;for(const v of[A,B,C,D]){v[1]=HS(v[0],v[2]);if(Math.abs(hAt(v[0],v[2])-v[1])>1)bad=1}if(bad)continue;/* híd/rámpa fölött nincs járda */if(onCarEx((A[0]+C[0])/2,(A[2]+C[2])/2,r)||onCarEx(A[0],A[2],r)&&onCarEx(B[0],B[2],r))continue;const up=(v,h)=>[v[0],v[1]+h,v[2]];
     g.quad(up(A,h1),up(B,h1),up(C,h1),up(D,h1),[A[0]/24,A[2]/24],[B[0]/24,B[2]/24],[C[0]/24,C[2]/24],[D[0]/24,D[2]/24]);
     gk.quad(up(A,h0-.1),up(B,h0-.1),up(B,h1),up(A,h1),[0,0],[l/16,0],[l/16,.3],[0,.3])}}}}
 {const gC=new GB(),gR=new GB(),gF=new GB(),gM=new GB(),gS=new GB(),gSW=new GB(),gK=new GB(),gCy=new GB(),gY=new GB();
@@ -1988,13 +1989,13 @@ if(window.__RP&&__RP.length){const gS=new GB(),gP=new GB(),cs=new T.Color('#c9c4
     addM(scene,GB1,rl,mx,(ha+hb)/2+4,my,l,.5,.5,a);addM(scene,GB1,rl,mx,(ha+hb)/2+2.2,my,l,.35,.35,a);for(let t=0;t<l;t+=8){const x=xa+ux*t,y=ya+uy*t;addM(scene,GB1,rl,x,hT(x,y)+2,y,.4,4,.4,a)}}
    acc+=l}}window.__MRL=n}
 // ---- kerítések és kerti falak az OSM-ből (barrier=wall/fence/hedge, 2026-12-18): vakolt fal kőfedlappal, rácsos/drótkerítés oszlopokkal, sövény ----
-{const gw=new GB(),gc=new GB(),gh=new GB(),gp=new GB();let n=0;const wc=new T.Color('#d8d0bf'),cc=new T.Color('#b9b2a4'),hc=new T.Color('#3f5a2c'),pc=new T.Color('#2b2e30');
+{const gw=new GB(),gc=new GB(),gh=new GB(),gp=new GB();let n=0;const onCar=(x,y)=>{for(const r of roads){if(!r.car||r.br||r.tun)continue;if(x<r.bb[0]-20||x>r.bb[2]+20||y<r.bb[1]-20||y>r.bb[3]+20)continue;const c=r.c;for(let i=0;i+3<c.length;i+=2){const ax=c[i],ay=c[i+1],dx=c[i+2]-ax,dy=c[i+3]-ay,l2=dx*dx+dy*dy||1,t=clamp(((x-ax)*dx+(y-ay)*dy)/l2,0,1);if(Math.hypot(ax+dx*t-x,ay+dy*t-y)<r.w/2+.5)return true}}return false};const wc=new T.Color('#d8d0bf'),cc=new T.Color('#b9b2a4'),hc=new T.Color('#3f5a2c'),pc=new T.Color('#2b2e30');
  const seg=(x0,y0,x1,y1,f)=>{const l=Math.hypot(x1-x0,y1-y0),k=Math.max(1,Math.ceil(l/16));for(let i=0;i<k;i++)f(x0+(x1-x0)*i/k,y0+(y1-y0)*i/k,x0+(x1-x0)*(i+1)/k,y0+(y1-y0)*(i+1)/k)};
  const slab=(gb,ax,ay,bx,by,t,z0a,z0b,z1a,z1b,col,us)=>{const l=Math.hypot(bx-ax,by-ay)||1,nx=-(by-ay)/l*t,ny=(bx-ax)/l*t,L=l/us;
   gb.quad([ax+nx,z0a,ay+ny],[bx+nx,z0b,by+ny],[bx+nx,z1b,by+ny],[ax+nx,z1a,ay+ny],[0,0],[L,0],[L,1],[0,1],col);gb.quad([bx-nx,z0b,by-ny],[ax-nx,z0a,ay-ny],[ax-nx,z1a,ay-ny],[bx-nx,z1b,by-ny],[0,0],[L,0],[L,1],[0,1],col);
   gb.quad([ax+nx,z1a,ay+ny],[bx+nx,z1b,by+ny],[bx-nx,z1b,by-ny],[ax-nx,z1a,ay-ny],[0,0],[L,0],[L,.1],[0,.1],col)};
  for(const b of OX.barr){if(b.k[0]==='P')continue;const c=b.c;for(let i=0;i+1<c.length;i++){const[x0,y0]=c[i],[x1,y1]=c[i+1];if(grid[cell((x0+x1)/2,(y0+y1)/2)]===1)continue;
-   seg(x0,y0,x1,y1,(ax,ay,bx,by)=>{const ha=hT(ax,ay),hb=hT(bx,by);
+   seg(x0,y0,x1,y1,(ax,ay,bx,by)=>{if(surf[cell((ax+bx)/2,(ay+by)/2)]===1&&onCar((ax+bx)/2,(ay+by)/2))return;/* úttestre eső darab kimarad (keresztben álló falak a csomópontokban) */const ha=hT(ax,ay),hb=hT(bx,by);
     if(b.k==='w'){const H=(b.h||2)*M;slab(gw,ax,ay,bx,by,.7,ha-1,hb-1,ha+H,hb+H,wc,16);slab(gc,ax,ay,bx,by,1.05,ha+H,hb+H,ha+H+.5,hb+H+.5,cc,16)}
     else if(b.k==='h'){const H=(b.h||1.3)*M;slab(gh,ax,ay,bx,by,2,ha-.5,hb-.5,ha+H,hb+H,hc,8)}
     else{const H=(b.h||1.6)*M,l=Math.hypot(bx-ax,by-ay);for(const z of[.8,H-.4])slab(gp,ax,ay,bx,by,.12,ha+z-.15,hb+z-.15,ha+z+.15,hb+z+.15,pc,4);
@@ -2034,11 +2035,12 @@ if(window.__RP&&__RP.length){const gS=new GB(),gP=new GB(),cs=new T.Color('#c9c4
 // ---- hidak: ívelt pálya oldalfallal, korláttal, pillérekkel ----
 {const gb=new GB(),gF2=new GB(),posts=[],piers=[],colD=new T.Color('#5b6166'),colW=new T.Color('#ecebe6'),fc=new T.Color('#b8b2a6');let col=colD;
  const colG=new T.Color('#2f6f5f'),colL=new T.Color('#c3c7c9');// Street View: Petőfi fehér, Rába kettős híd zöld korlát, Jedlik ezüstszürke
+ /* alacsony (átereszes) hídnál a korlát nem állhat egy szintbeli másik autóút úttestjén (csomópontban keresztbe álló korlátfal volt, pl. 5600,4355) */const lowRail=(x,y,h)=>{if(Math.abs(h-.7-hT(x,y))>2.5)return false;for(const r of roads){if(!r.car||r.br||r.tun)continue;if(x<r.bb[0]-20||x>r.bb[2]+20||y<r.bb[1]-20||y>r.bb[3]+20)continue;const c=r.c;for(let i=0;i+3<c.length;i+=2){const ax=c[i],ay=c[i+1],dx=c[i+2]-ax,dy=c[i+3]-ay,l2=dx*dx+dy*dy||1,t=clamp(((x-ax)*dx+(y-ay)*dy)/l2,0,1);if(Math.hypot(ax+dx*t-x,ay+dy*t-y)<r.w/2+1)return true}}return false};
  const near=(B,x,y)=>Math.hypot(B.c[0]-x,B.c[1]-y)<160||Math.hypot(B.c[B.c.length-2]-x,B.c[B.c.length-1]-y)<160;
  for(const B of bridges){const nm=B.r.n||(near(B,1819,2388)?'Rába kettős':near(B,1019,3731)?'Petőfi':near(B,749,615)?'Jedlik':'');col=B.sty==='arch'||/Petőfi/.test(nm)?colW:/Rába kettős/.test(nm)?colG:/Jedlik/.test(nm)?colL:colD;const r=B.r,c=B.c,hw=r.w/2+(r.car?2.2:.6),fw=r.w/2+(r.car?3.2:1.2);
   for(let i=0;i+3<c.length;i+=2){const x0=c[i],y0=c[i+1],x1=c[i+2],y1=c[i+3],dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy);if(l<.5)continue;const nx=-dy/l,ny=dx/l,n=Math.max(1,Math.ceil(l/8));
    for(let k=0;k<n;k++){const t0=k/n,t1=(k+1)/n,ax=x0+dx*t0,ay=y0+dy*t0,bx2=x0+dx*t1,by2=y0+dy*t1,h0=B.deck(B.cum[i/2]+l*t0)+.7,h1=B.deck(B.cum[i/2]+l*t1)+.7;
-    for(const s2 of[-1,1]){const px0=ax+nx*hw*s2,py0=ay+ny*hw*s2,px1=bx2+nx*hw*s2,py1=by2+ny*hw*s2;
+    for(const s2 of[-1,1]){const px0=ax+nx*hw*s2,py0=ay+ny*hw*s2,px1=bx2+nx*hw*s2,py1=by2+ny*hw*s2;if(lowRail((px0+px1)/2,(py0+py1)/2,h0))continue;
      gb.quad([px0,h0+3.9,py0],[px1,h1+3.9,py1],[px1,h1+4.7,py1],[px0,h0+4.7,py0],[0,0],[1,0],[1,1],[0,1],col);
      gb.quad([px0,h0,py0],[px1,h1,py1],[px1,h1+.9,py1],[px0,h0+.9,py0],[0,0],[1,0],[1,1],[0,1],col);
      // oldalfal (homlokfal) a pálya alatt
@@ -2046,7 +2048,7 @@ if(window.__RP&&__RP.length){const gS=new GB(),gP=new GB(),cs=new T.Color('#c9c4
     // alsó lap
     if(h0-hT(ax,ay)<3&&h1-hT(bx2,by2)<3)continue;
     const qx0=ax+nx*fw,qy0=ay+ny*fw,qx1=bx2+nx*fw,qy1=by2+ny*fw,rx0=ax-nx*fw,ry0=ay-ny*fw,rx1=bx2-nx*fw,ry1=by2-ny*fw;gF2.quad([qx0,h0-2.6,qy0],[rx0,h0-2.6,ry0],[rx1,h1-2.6,ry1],[qx1,h1-2.6,qy1],[0,0],[1,0],[1,1],[0,1],fc)}
-   for(let s2=0;s2<l;s2+=6){for(const k of[-1,1])posts.push([x0+dx/l*s2+nx*hw*k,y0+dy/l*s2+ny*hw*k,B.deck(B.cum[i/2]+s2)+.7,col])}
+   for(let s2=0;s2<l;s2+=6){for(const k of[-1,1]){const px=x0+dx/l*s2+nx*hw*k,py=y0+dy/l*s2+ny*hw*k,ph=B.deck(B.cum[i/2]+s2)+.7;if(!lowRail(px,py,ph))posts.push([px,py,ph,col])}}
    // pillérek a vízben ~30 m-enként
    for(let s2=60;s2<l;s2+=120){const x=x0+dx/l*s2,y=y0+dy/l*s2;if(WM[cell(x,y)]&&WM[cell(x+14,y)]&&WM[cell(x-14,y)]&&WM[cell(x,y+14)]&&WM[cell(x,y-14)]&&B.sty!=='arch'&&!B.cross.some(q=>Math.hypot(q.x-x,q.y-y)<60))piers.push([x,y,B.deck(B.cum[i/2]+s2)-2.6,Math.atan2(dy,dx),fw*2])}}}
  // felépítmény a valós hidak szerint (források: regigyor.hu, moderngyor.com): Kossuth híd = alsópályás Langer-ívhíd, Petőfi híd = alsópályás rácsos acélhíd, Rába kettős híd és a többi = karcsú gerendahíd (nincs felépítmény)

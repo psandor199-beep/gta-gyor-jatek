@@ -2141,7 +2141,7 @@ const lampPos=[],stTrees=[];
  for(const[x,y]of(window.__BART||[]))list.push({x,y,r:8.6,sp:'gomb'});// Baross úti gömbfák
  const barkM={},leafC={},leafK={};let tris=0;
  for(const sp of Object.keys(SP)){barkM[sp]=MAT({map:BT,color:SP[sp].bark,roughness:.95});leafC[sp]=MAT({map:LS,color:SP[sp].col,roughness:.85});
-  leafK[sp]=MAT({map:LT,color:SP[sp].col,alphaTest:.45,side:T.DoubleSide,roughness:.8})}
+  leafK[sp]=MAT({map:LT,color:SP[sp].col,alphaTest:.45,side:T.DoubleSide,roughness:.8})}/* lombkorona-derítés (2026-12-19): alulról/árnyékban a korona szinte fekete volt (a GTAO és az önárnyék miatt); a szórt égbolt-fényt pótló, a nap erejével skálázott emisszió */window.__LEAFM=Object.values(leafC).concat(Object.values(leafK));
  const dm=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:LT,alphaTest:.45});
  const M4=new T.Matrix4(),Q=new T.Quaternion(),V=new T.Vector3(),S3=new T.Vector3(),E=new T.Euler(),col=new T.Color();
  for(const sp of Object.keys(SP))for(let vv=0;vv<2;vv++){const L=list.filter(t=>t.sp===sp&&(h2(t.y+3,t.x)<.5?0:1)===vv);if(!L.length)continue;const G=mkTree(sp);
@@ -2424,7 +2424,7 @@ const WATERU=(()=>{let wm=null,FR=0,olds=null,last=performance.now();
  return()=>{FR++;const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;const on=QI===2;if(on&&!wm)wm=mk();
   if(!olds){olds=[];scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.map===TX.water)olds.push(o)})}for(const o of olds)o.visible=!(on&&wm);
   if(wm){wm.visible=on;if(on){const u=wm.material.uniforms,k=Math.min(1,sun.intensity/2.8);u.time.value+=dt*.5;u.sunDirection.value.copy(SUNV);u.sunColor.value.copy(sun.color).multiplyScalar(k);u.waterColor.value.set(0x3a5446).multiplyScalar(.12+.88*k)}}}})();
-function RENDER(){WATERU();if(QI===2){if(!window.__COMP)window.__COMP=mkComp();if(window.__COMP){__COMP.render();return}}R3.render(scene,camera)}
+function RENDER(){WATERU();if(window.__LEAFM){const k=.15*Math.min(1,sun.intensity/2.8);if(window.__LEAFM.k!==k){window.__LEAFM.k=k;for(const m of window.__LEAFM)m.emissive.copy(m.color).multiplyScalar(k)}}if(QI===2){if(!window.__COMP)window.__COMP=mkComp();if(window.__COMP){__COMP.render();return}}R3.render(scene,camera)}
 window.RENDER=RENDER;
 let qb=null;{qb=document.createElement('div');qb.style.cssText='position:fixed;z-index:4;right:8px;bottom:'+(touch?'190px':'8px')+';background:#222c;color:#fff;font:700 12px system-ui,sans-serif;padding:6px 10px;border-radius:14px;border:1px solid #fff6;cursor:pointer;user-select:none';
  qb.title='Grafikai minőség (Q)';qb.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();QAUTO=false;setQ((QI+2)%3);try{localStorage.setItem('gyorQ',QI)}catch(_){}say('Minőség: '+QL[QI],1.2)});document.body.appendChild(qb)}

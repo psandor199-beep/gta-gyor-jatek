@@ -1019,6 +1019,9 @@ const DKR=(()=>{const A=[3252,1084],B=[3206,1092],l=Math.hypot(B[0]-A[0],B[1]-A[
 {const ok=i=>!grid[i]&&!WM[i]&&BH[i]!==BH[i]&&!UPM[i];const skip=(x,y)=>(x>1850&&x<1960&&y>2290&&y<2430)||(x>2580&&x<2780&&y>930&&y<1100);let nf=0;
  for(let it=0;it<3;it++){const T0=TH.slice();for(let y=1;y<GH-1;y++)for(let x=1;x<GW-1;x++){const i=y*GW+x;if(!ok(i))continue;const px=(x+.5)*CS,py=(y+.5)*CS;if(skip(px,py))continue;const v=[];
   for(const q of[i-1,i+1,i-GW,i+GW,i-GW-1,i-GW+1,i+GW-1,i+GW+1])if(ok(q))v.push(T0[q]);if(v.length<5)continue;v.sort((a,b)=>a-b);const m=v.length%2?v[v.length>>1]:(v[v.length/2-1]+v[v.length/2])/2;if(Math.abs(T0[i]-m)>3){const d=m-TH[i];TH[i]=m;TH0u[i]+=d;nf++}}}window.__SPK=nf}
+// házaktól mért távolság cellában (max 8): a házaktól >8 m-re lévő, se út, se tér terület alapból fű (eddig minden ilyen folt kőburkolat volt, pl. a Rába-parti nagy üres sáv a zsinagógánál)
+const BDI=(()=>{const D=new Uint8Array(GW*GH).fill(8),q=[];for(let i=0;i<GW*GH;i++)if(grid[i]===1){D[i]=0;q.push(i)}for(let h=0;h<q.length;h++){const i=q[h],d=D[i]+1;if(d>=8)continue;const x=i%GW;for(const j of[x>0?i-1:-1,x<GW-1?i+1:-1,i-GW,i+GW])if(j>=0&&j<GW*GH&&D[j]>d){D[j]=d;q.push(j)}}return D})();
+const RLM=(()=>{const M=new Uint8Array(GW*GH);for(const r of OX.rails){if(r.k==='p')continue;const c=r.c;for(let i=0;i+1<c.length;i++){const[x0,y0]=c[i],[x1,y1]=c[i+1],l=Math.hypot(x1-x0,y1-y0);for(let t=0;t<=l;t+=4){const x=x0+(x1-x0)*t/(l||1),y=y0+(y1-y0)*t/(l||1);for(let oy=-24;oy<=24;oy+=8)for(let ox=-24;ox<=24;ox+=8){const q=cell(x+ox,y+oy);if(q>=0&&q<GW*GH)M[q]=1}}}}return M})();// vágánymező: zúzottkő, nem fű
 // ---- terep háló ----
 {const st=lowQ?16:8,nx=Math.ceil(W/st)+1,ny=Math.ceil(H/st)+1,pos=new Float32Array(nx*ny*3),uv=new Float32Array(nx*ny*2),col=new Float32Array(nx*ny*3),idx=[];
  const cP=new T.Color('#d8d2c6'),cG=new T.Color('#e4ecd6'),cM=new T.Color('#b8a98e'),tc=new T.Color(),gmx=new Float32Array(nx*ny);
@@ -1028,6 +1031,7 @@ const DKR=(()=>{const A=[3252,1084],B=[3206,1092],l=Math.hypot(B[0]-A[0],B[1]-A[
   let sl=0;const cs0=cell(x,y);if(surf[cs0]!==1&&surf[cs0]!==2&&!grid[cs0])for(const[ox,oy]of[[0,0],[12,0],[-12,0],[0,12],[0,-12]]){const gx=Math.abs(hT(x+ox+6,y+oy)-hT(x+ox-6,y+oy)),gy=Math.abs(hT(x+ox,y+oy+6)-hT(x+ox,y+oy-6));sl=Math.max(sl,clamp((Math.max(gx,gy)-2.6)/2,0,1))}
   // vízpart (2026-12-18 körséta): a víz 32 egységes környezete burkolatlan terep = fű/iszap, ne kőburkolat (fűrészfogas burkolt part volt a Rábánál)
   if(surf[cs0]!==1&&surf[cs0]!==2&&!grid[cs0]&&!WM[cs0]){let wn=0;for(const[ox,oy,v]of[[16,0,1],[-16,0,1],[0,16,1],[0,-16,1],[32,0,.7],[-32,0,.7],[0,32,.7],[0,-32,.7]])if(WM[cell(x+ox,y+oy)]===1)wn=Math.max(wn,v);sl=Math.max(sl,wn)}
+  if(RLM[cs0]&&!grid[cs0]&&!WM[cs0]){col[k*3]=.64;col[k*3+1]=.61;col[k*3+2]=.57}else if(surf[cs0]!==1&&surf[cs0]!==2&&!grid[cs0]&&!WM[cs0]&&!UPM[cs0]){let mn=8;for(const[ox,oy]of[[0,0],[8,0],[-8,0],[0,8],[0,-8]]){const q=cell(x+ox,y+oy);if(surf[q]===2)mn=0;mn=Math.min(mn,BDI[q])}sl=Math.max(sl,clamp((mn-3)/2,0,1))}
   if(sl>0){tc.copy(cG);col[k*3]=col[k*3]*(1-sl)+tc.r*sl;col[k*3+1]=col[k*3+1]*(1-sl)+tc.g*sl;col[k*3+2]=col[k*3+2]*(1-sl)+tc.b*sl}gmx[k]=Math.max(g,m,sl)}
  // csempés egyszerűsítés: sík 8x8-as csempe = 2 háromszög, egyébként teljes felbontás (mobilon is gyors marad)
  const TS=8;for(let tj=0;tj<ny-1;tj+=TS)for(let ti=0;ti<nx-1;ti+=TS){const j1=Math.min(ny-1,tj+TS),i1=Math.min(nx-1,ti+TS);let lo=1e9,hi=-1e9;

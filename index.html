@@ -2091,6 +2091,11 @@ const lampPos=[],stTrees=[];
    for(;acc<l;acc+=step){const off=r.w/2+3.5;for(const k of(big?[-1,1]:[side])){const x=x0+dx/l*acc+nx*off*k,y=y0+dy/l*acc+ny*off*k;if(okSide(x,y)&&okSide(x+nx*k*2,y+ny*k*2))lampPos.push([x,y,Math.atan2(-ny*k,-nx*k)])}side=-side;
     if(big){for(const k of[-1,1]){const x=x0+dx/l*(acc+55)+nx*(r.w/2+6)*k,y=y0+dy/l*(acc+55)+ny*(r.w/2+6)*k;if(acc+55<l&&okSide(x,y)&&okSide(x+nx*k*5,y+ny*k*5)&&okSide(x-nx*k*1,y-ny*k*1))stTrees.push([x,y])}}}
    acc-=l}}
+ // parki gyalogutak (2026-12-19): ahol a gyalogút a házaktól távol, füvön halad, kb. 25 m-enként lámpa (éjjel eddig koromsötétek voltak a parkok)
+ {const L0=lampPos.length;let np=0;for(const r of roads){if(r.br||r.tun||!/footway|path/.test(r.t))continue;const c=r.c;let acc=50,side=1;
+  for(let i=0;i+3<c.length;i+=2){const x0=c[i],y0=c[i+1],dx=c[i+2]-x0,dy=c[i+3]-y0,l=Math.hypot(dx,dy);if(l<.5)continue;const nx=-dy/l,ny=dx/l;
+   for(;acc<l;acc+=100){const x=x0+dx/l*acc+nx*(r.w/2+2.5)*side,y=y0+dy/l*acc+ny*(r.w/2+2.5)*side,k=cell(x,y);if(grid[k]||WM[k]||UPM[k]||BDI[k]<4||hT(x,y)<WATERY+4||surf[k]===2)continue;
+    let ok=true;for(let j=0;j<lampPos.length;j++){const q=lampPos[j];if(Math.abs(q[0]-x)<60&&Math.abs(q[1]-y)<60){ok=false;break}}if(!ok)continue;lampPos.push([x,y,Math.atan2(-ny*side,-nx*side)]);side=-side;np++}acc-=l}}window.__PLAMP=np}
  const n=lampPos.length,pole=new T.InstancedMesh(new T.CylinderGeometry(.35,.55,1,6),MAT({color:'#1f2326',metalness:.6,roughness:.4}),n),
   head=new T.InstancedMesh(new T.CylinderGeometry(.9,.5,2.2,6),lampM,n),pool=new T.InstancedMesh(new T.CircleGeometry(22,20).rotateX(-Math.PI/2),poolM,n),
   arm=new T.InstancedMesh(new T.BoxGeometry(1,1,1),MAT({color:'#1f2326',metalness:.6}),n);

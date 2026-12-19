@@ -135,13 +135,15 @@ for(const b of OSM.B){const c=sc(b[4]);const ar=area(c)/16;const pow=b[2].includ
  const flat=!pow&&(b[0]==='Árkád Győr'||b[0]==='Győri Nemzeti Színház'||(ar>2500&&!b[0])||['retail','commercial','industrial','garage','garages','parking','supermarket','warehouse'].includes(b[1]));
  const holes=(b[5]||[]).map(sc),p=mkPath(c,1),sg=r=>{let s=0;for(let i=0;i+3<r.length;i+=2)s+=r[i]*r[i+3]-r[i+2]*r[i+1];return s};
  for(let h of holes){if(Math.sign(sg(h))===Math.sign(sg(c))){const r=[];for(let i=h.length-2;i>=0;i-=2)r.push(h[i],h[i+1]);h=r}p.moveTo(h[0],h[1]);for(let i=2;i<h.length;i+=2)p.lineTo(h[i],h[i+1]);p.closePath()}
- blds.push({n:b[0],c,holes,bb:bbox(c),p,pow,lvK:!!(b[3]||SVLV[b[4][0]+','+b[4][1]]),lv:b[3]||SVLV[b[4][0]+','+b[4][1]]||(flat?3:2),col:pow?'#7a6f66':flat?pick(['#8f9296','#9a9b97','#85888c','#a3a19a']):ROOF[(rnd()*ROOF.length)|0],fac:pow?'#efe4c8':FAC[(rnd()*FAC.length)|0],flat,ar})}
+ blds.push({n:b[0],t:b[1],c,holes,bb:bbox(c),p,pow,lvK:!!(b[3]||SVLV[b[4][0]+','+b[4][1]]),lv:b[3]||SVLV[b[4][0]+','+b[4][1]]||(flat?3:2),col:pow?'#7a6f66':flat?pick(['#8f9296','#9a9b97','#85888c','#a3a19a']):ROOF[(rnd()*ROOF.length)|0],fac:pow?'#efe4c8':FAC[(rnd()*FAC.length)|0],flat,ar})}
 // hiányzó emeletszám: a szomszédos (60 m-en belüli) ismert magasságú házak súlyozott mediánja – egy tömbön belül a házak jellemzően hasonló magasak
 {const kn=blds.filter(b=>b.lvK&&!b.pow).map(b=>({x:(b.bb[0]+b.bb[2])/2,y:(b.bb[1]+b.bb[3])/2,lv:b.lv}));
  for(const b of blds){if(b.lvK||b.pow)continue;const x=(b.bb[0]+b.bb[2])/2,y=(b.bb[1]+b.bb[3])/2;const ns=[];for(const k of kn){const d=Math.hypot(k.x-x,k.y-y);if(d<240)ns.push([k.lv,1/(30+d)])}
   if(ns.length<2)continue;ns.sort((p,q)=>p[0]-q[0]);const tot=ns.reduce((s,v)=>s+v[1],0);let acc=0,med=ns[0][0];for(const v of ns){acc+=v[1];if(acc>=tot/2){med=v[0];break}}
   if(b.ar<40)med=Math.min(med,2);// melléképület, garázs
   b.lv=Math.max(1,Math.min(med,b.flat?Math.max(med,3):med))}}
+// garázssor, kioszk, WC, előtető, rom: egyszintes (OSM building=garages/garage/kiosk/toilets/roof/ruins), ha nincs ismert szintszám
+for(const b of blds)if(!b.lvK&&['garages','garage','kiosk','toilets','roof','ruins'].includes(b.t)){b.lv=1;if(b.t==='ruins')b.ruin=1}
 const water=OSM.WATER.map(rings=>{const p=new Path2D();for(const r of rings){const c=sc(r);p.moveTo(c[0],c[1]);for(let i=2;i<c.length;i+=2)p.lineTo(c[i],c[i+1]);p.closePath()}return p});
 const islet=areas.find(a=>a.k==='islet');
 // bende (2026-12-17): a Bécsi kapu téri rövid "várfal" valójában kis fehér kerítés (r3d rajzolja), a Dunakapu-fal pedig az árvízvédelmi fallal (OSM 494887985) folytatódik a rakparton a kanyarig
@@ -1459,7 +1461,7 @@ for(const r of OX.roofs){if(r.x<0||r.y<0||r.x>W||r.y>H)continue;const b=blds.fin
    const ridge=y=>[[F.x,y,F.y],[K.x,y,K.y]];const[r1,r2]=ridge(ht+.9*M);gR.quad(p(F,-1.25,ht-.1),p(K,-1.25,ht+.5),[K.x,ht+.9*M,K.y],r1,[0,0],[.4,0],[.4,.4],[0,.4],rc);gR.quad(r1,[K.x,ht+.9*M,K.y],p(K,1.25,ht+.5),p(F,1.25,ht-.1),[0,0],[.4,0],[.4,.4],[0,.4],rc);
    gR.tri(p(F,-1.25,ht-.1),r1,p(F,1.25,ht-.1),[0,0],[.2,.3],[.4,0],rc)}};
  const COMM=new Set();for(const r of roads){if(!(r.t==='pedestrian'||/primary|secondary/.test(r.t)))continue;const c=r.c;for(let i=0;i+3<c.length;i+=2){const dx=c[i+2]-c[i],dy=c[i+3]-c[i+1],l=Math.hypot(dx,dy);for(let t=0;t<=l;t+=6){const x=c[i]+dx*t/(l||1),y=c[i+1]+dy*t/(l||1);for(let ox=-40;ox<=40;ox+=8)for(let oy=-40;oy<=40;oy+=8)COMM.add(cell(x+ox,y+oy))}}}
- for(const b of blds){const c=b.c;if(c.length<8||b.n==='Dunakapu mélygarázs'||b.n==='Westy Hajó Étterem'||b.n==='Zenepavilon')continue;const pW20=gW2.p.length,uw20=gW2.u.length,pP0=gPl.p.length,pV0=gV.p.length,pM0=gM2.p.length,pK0=gPk.p.length,pC0=gC.p.length,pW0=gW.p.length,pS0=gS.p.length,pR0=gR.p.length,pF0=gF.p.length,uw0=gW.u.length,us0=gS.u.length,ou=(rnd()*8)|0,ov=(rnd()*8)|0;let lv=LVO[b.n]||b.lv;const h=b.pow?Math.max(lv,5)*LH:lv*LH;b.h=h;
+ for(const b of blds){const c=b.c;if(c.length<8||b.n==='Dunakapu mélygarázs'||b.n==='Westy Hajó Étterem'||b.n==='Zenepavilon'||b.ruin||b.t==='roof')continue;const pW20=gW2.p.length,uw20=gW2.u.length,pP0=gPl.p.length,pV0=gV.p.length,pM0=gM2.p.length,pK0=gPk.p.length,pC0=gC.p.length,pW0=gW.p.length,pS0=gS.p.length,pR0=gR.p.length,pF0=gF.p.length,uw0=gW.u.length,us0=gS.u.length,ou=(rnd()*8)|0,ov=(rnd()*8)|0;let lv=LVO[b.n]||b.lv;const h=b.pow?Math.max(lv,5)*LH:lv*LH;b.h=h;
   const fc=new T.Color(FCOL[b.n]?FCOL[b.n]:(Math.abs(b.bb[0]-2962)<2&&Math.abs(b.bb[1]-1646)<2)?'#f6d77e':b.n==='Városháza'?'#e6dfcf':b.n==='Győri Hittudományi Főiskola'?'#d9d1c1':b.pow?'#efe6d0':b.flat?pick(['#d4d4d0','#c9ccce','#dedad2','#bfc3c4']):(inOld(c[0],c[1])?OLDP:FACC)[(rnd()*FACC.length)|0]||OLDP[0]);{const dk=DKH(b);if(dk)fc.set(dk)}
   b.isPk=PKN.has((b.n||'')+'|'+c[0]+','+c[1]);const pts=ringPts(c);const n=pts.length;const shR=rnd(),shop=!b.isPk&&!b.flat&&!b.pow&&lv>=2&&shR<(pts.some(p=>COMM.has(cell(p.x,p.y)))?.6:.15);// Street View: mellékutcákban (pl. Liszt F. u.) lakóház-földszint, üzletsor csak a sétáló- és főutcákon
   const GWb=(!b.pow&&!b.flat&&(inOld(c[0],c[1])||lv<=4)&&((Math.sin(c[0]*.731+c[1]*1.913)*43758.5)%1+1)%1<(inOld(c[0],c[1])?.75:.5))?gW2:gW;// belvárosi házak ~70%-a díszesebb (füles keret, szemöldökpárkány)
@@ -2058,6 +2060,15 @@ if(window.__RP&&__RP.length){const gS=new GB(),gP=new GB(),cs=new T.Color('#c9c4
   for(let i=0;i<8;i++){const a=i*Math.PI/4,px=cx+Math.cos(a)*(R-1.4),py=cy+Math.sin(a)*(R-1.4);ad(GCY,wht,px,h+11,py,.45,12,.45);ad(GB1,wht,px,h+5.4,py,1.3,1,1.3);
    const a2=a+Math.PI/8,qx=cx+Math.cos(a2)*(R-1.2),qy=cy+Math.sin(a2)*(R-1.2),L=2*(R-1.2)*Math.sin(Math.PI/8);ad(GB1,wht,qx,h+7.6,qy,L,.25,.25,-a2+Math.PI/2)}
   ad(G8,wht,cx,h+17.4,cy,R+.6,1.2,R+.6,Math.PI/8);const cn=new T.ConeGeometry(1,1,8);ad(cn,rf,cx,h+21.5,cy,R+2.2,7,R+2.2,Math.PI/8);ad(GSP,rf,cx,h+25.4,cy,.7,.7,.7);ad(GCY,rf,cx,h+26.6,cy,.12,2.4,.12);window.__ZENE=[cx|0,cy|0,R|0]}}
+ // romok (OSM building=ruins, pl. Szent Lázár templomrom): alacsony, töredezett kőfalak a körvonalon; előtetők (building=roof): oszlopok + lapos tető
+ {const stn=MAT({map:TX.stone,color:'#cfc6b4',roughness:.95}),cnc=MAT({color:'#b9b9b4',roughness:.8}),mt=MAT({color:'#55595c',metalness:.5,roughness:.5});let nr=0,nc=0;
+  for(const b of blds){const c=b.c;if(b.ruin){for(let i=0;i+3<c.length;i+=2){const x0=c[i],y0=c[i+1],x1=c[i+2],y1=c[i+3],L=Math.hypot(x1-x0,y1-y0);if(L<2)continue;const k=Math.max(1,Math.round(L/10));
+     for(let j=0;j<k;j++){const t0=j/k,t1=(j+1)/k,hs=Math.abs(Math.sin((x0+j)*12.9898+(y0-j)*78.233)*43758.5)%1;if(hs<.18)continue;const mx=x0+(x1-x0)*(t0+t1)/2,my=y0+(y1-y0)*(t0+t1)/2,hh=3+hs*6,h=hT(mx,my);
+      addM(scene,GB1,stn,mx,h+hh/2,my,L/k+.8,hh,3,-Math.atan2(y1-y0,x1-x0))}}nr++}
+   else if(b.t==='roof'){const[x0,y0,x1,y1]=b.bb;let hm=1e9;for(let i=0;i<c.length;i+=2)hm=Math.min(hm,hT(c[i],c[i+1]));const H=hm+18;
+    const sh=new T.Shape();sh.moveTo(c[0],-c[1]);for(let i=2;i<c.length;i+=2)sh.lineTo(c[i],-c[i+1]);const g=new T.ExtrudeGeometry(sh,{depth:1.2,bevelEnabled:false});g.rotateX(-Math.PI/2);const m=new T.Mesh(g,cnc);m.position.y=H;m.castShadow=m.receiveShadow=true;m.userData.st=ADDST;scene.add(m);
+    for(let i=0;i+3<c.length;i+=2){const ax=c[i],ay=c[i+1];const ix=ax+((x0+x1)/2-ax)*.08,iy=ay+((y0+y1)/2-ay)*.08;addM(scene,GCY,mt,ix,(hT(ix,iy)+H)/2,iy,.5,H-hT(ix,iy),.5)}nc++}}
+  window.__RUIN=[nr,nc]}
 
 // ---- hidak: ívelt pálya oldalfallal, korláttal, pillérekkel ----
 {const gb=new GB(),gF2=new GB(),posts=[],piers=[],colD=new T.Color('#5b6166'),colW=new T.Color('#ecebe6'),fc=new T.Color('#b8b2a6');let col=colD;
